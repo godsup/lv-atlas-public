@@ -1,0 +1,26 @@
+{
+  "app": {
+    "name": "lv-atlas",
+    "tagline": "Ziņas kartē. Katram apgalvojumam redzams avots.",
+    "status": "Projekta karkass (M0). Globuss un ziņas būs nākamajos posmos."
+  },
+  "language": {
+    "label": "Valoda",
+    "lv": "Latviski",
+    "en": "English"
+  },
+  "health": {
+    "title": "Sistēmas stāvoklis",
+    "checking": "Pārbauda…",
+    "unreachable": "Neizdevās sazināties ar API.",
+    "api": "API",
+    "database": "Datubāze",
+    "postgis": "PostGIS",
+    "worker": "Fona process",
+    "ok": "darbojas",
+    "down": "nedarbojas",
+    "workerSeen": "pēdējais signāls pirms {{seconds}} s",
+    "workerNever": "vēl nav pieteicies",
+    "refresh": "Pārbaudīt vēlreiz"
+  }
+}

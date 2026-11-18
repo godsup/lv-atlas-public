@@ -1,0 +1,143 @@
+# lv-atlas
+
+An AI-assisted Latvian news site with a 3D globe as its front page. "lv-atlas" is a working codename.
+
+- **Globe front page:** every story is pinned to a place (MapLibre GL JS).
+- **Agent newsroom:** AI agents find, write and fact-check stories. Nothing is published until a human accepts it.
+- **Satīra:** a recurring cast of animal caricatures who speak only real quotes.
+
+Every story shows its sources, who said what, and which claims are confirmed and which are only claimed.
+
+- The full brief: [docs/SPEC.md](docs/SPEC.md).
+- Decisions made since: [docs/decisions.md](docs/decisions.md).
+
+## Status
+
+| Milestone | Scope | State |
+|---|---|---|
+| M0 | Scaffold: repo, Docker, lint/test setup, CI | done (Docker stack checked in CI only) |
+| M1 | Globe | not started |
+| M2 | Stories on the map | not started |
+| M3 | Ingestion | not started |
+| M4 | Agent newsroom | not started |
+| M5 | Satire | not started |
+| M6 | Weather layers | not started |
+| M7 | Polish | not started |
+
+## Layout
+
+```
+backend/                FastAPI app (src/app), worker, Alembic migrations, tests
+frontend/               Vite + React + TypeScript, UI text in src/locales/
+docs/                   the brief and the decision log
+compose.yaml            production-like stack: Caddy, API, worker, PostGIS
+compose.override.yaml   development overrides, loaded automatically
+```
+
+## Prerequisites
+
+| Tool | Notes | Install on Windows |
+|---|---|---|
+| Docker Desktop | Needs hardware virtualization switched on in the BIOS. Without it, use [native mode](#native-mode-no-docker) | `winget install Docker.DockerDesktop` |
+| Node.js 26 LTS | | `winget install OpenJS.NodeJS.LTS` |
+| uv | Python tooling; installs Python 3.14 for the project by itself | `winget install astral-sh.uv` |
+
+## Quick start: everything in Docker
+
+1. Create your settings file:
+   - macOS/Linux: `cp .env.example .env`
+   - PowerShell: `Copy-Item .env.example .env`
+2. Start the stack: `docker compose up --build`
+3. Open:
+   - the app: <http://localhost:5173>
+   - the API health check: <http://localhost:8000/api/health>
+   - the API docs: <http://localhost:8000/api/docs>
+
+The backend, worker and frontend reload automatically when you change code.
+
+## Light mode (recommended with 8 GB RAM)
+
+Only the database runs in Docker. The rest runs directly on your machine, which is faster on Windows.
+
+```bash
+docker compose up -d db
+
+# terminal 1: API
+cd backend
+uv sync
+uv run alembic upgrade head
+uv run uvicorn app.main:create_app --factory --reload
+
+# terminal 2: worker
+cd backend
+uv run python -m app.worker
+
+# terminal 3: frontend (proxies /api to 127.0.0.1:8000)
+cd frontend
+npm install
+npm run dev
+```
+
+## Native mode (no Docker)
+
+Use this when Docker can't run on your machine, for example because hardware virtualization is switched off. Only the database changes: run PostgreSQL 18 with PostGIS 3.7 directly on Windows (the same versions as the Docker image), then follow light mode without the `docker compose` step.
+
+1. **Install PostgreSQL 18** (`winget install PostgreSQL.PostgreSQL.18`).
+   - Use `lv_atlas` as the superuser name and the `POSTGRES_PASSWORD` from your `.env` as its password.
+   - For an unattended install, pass both through an options file: `--custom "--optionfile <file>"`, where the file holds `superaccount=lv_atlas` and `superpassword=...`. Delete the file afterwards.
+2. **Install PostGIS 3.7.**
+   - Download the bundle zip for PostgreSQL 18 from <https://download.osgeo.org/postgis/windows/pg18/> and check it against its `.md5` file.
+   - Copy its `bin`, `lib`, `share`, `gdal-data` and `utils` folders into `C:\Program Files\PostgreSQL\18`. This needs admin rights.
+   - PostgreSQL's own OpenSSL, zlib and iconv DLLs are newer than the bundle's: keep them.
+   - **Known issue in bundle 3.7.0:** its `bin\libcurl.dll` needs `libbrotlidec.dll` and `libnghttp2-14.dll`, which the bundle doesn't ship, so `CREATE EXTENSION postgis` fails with "module could not be found". Fix it by copying the bundle's `bin\postgisgui\libcurl.dll` over `bin\libcurl.dll`.
+3. **Create the database:** `psql -h 127.0.0.1 -U lv_atlas -d postgres -c "CREATE DATABASE lv_atlas"`.
+4. **Run everything as in light mode.** The migrations enable PostGIS in the database.
+
+## Production-like stack
+
+```bash
+docker compose -f compose.yaml up --build
+```
+
+Then open <http://localhost:8080>. Caddy serves the built frontend and proxies `/api`. CI smoke-tests this setup.
+
+## Checks
+
+Backend tests need the database running (the `db` container, or the native PostgreSQL service). They create and migrate their own `lv_atlas_test` database.
+
+```bash
+cd backend
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
+uv run pytest
+```
+
+```bash
+cd frontend
+npm run lint
+npm run format:check
+npm run typecheck
+npm test
+```
+
+## Conventions
+
+- **Secrets** go only in `.env`, which is never committed. `.env.example` lists every setting.
+- **UI text** lives in `frontend/src/locales/{lv,en}.json`. Three checks enforce it:
+  - a lint rule rejects hardcoded text in JSX;
+  - a test checks that every locale has the same keys;
+  - translation keys are type-checked.
+- **Migrations:** change the models in `backend/src/app/models.py`, then run
+  `uv run alembic revision --autogenerate --rev-id 0002 -m "what changed"`.
+  A test fails if the models and migrations drift apart.
+- **Line endings** are LF everywhere (`.gitattributes`), so files behave the same inside Linux containers.
+
+## CI
+
+GitHub Actions runs on every push to `main` and on every pull request:
+
+- **Backend:** lint, types and tests against a real PostGIS database.
+- **Frontend:** lint, format, types, tests and build.
+- **Docker:** a smoke test of the production-like stack.
+- **Secrets:** a gitleaks scan of the whole git history.

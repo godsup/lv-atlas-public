@@ -1,0 +1,40 @@
+"""FastAPI application factory.
+
+Run with: uvicorn app.main:create_app --factory
+"""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from app import __version__
+from app.api.health import router as health_router
+from app.config import Settings, get_settings
+from app.db import create_db_engine
+from app.log import configure_logging
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    configure_logging(settings.log_level)
+    engine = create_db_engine(settings)
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        engine.dispose()
+
+    show_docs = settings.app_env != "production"
+    app = FastAPI(
+        title="lv-atlas API",
+        version=__version__,
+        lifespan=lifespan,
+        docs_url="/api/docs" if show_docs else None,
+        openapi_url="/api/openapi.json" if show_docs else None,
+        redoc_url=None,
+    )
+    app.state.settings = settings
+    app.state.engine = engine
+    app.include_router(health_router, prefix="/api")
+    return app

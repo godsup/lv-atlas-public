@@ -1,0 +1,134 @@
+# Decisions
+
+Decisions that change or sharpen the brief ([SPEC.md](SPEC.md)), newest first. Each entry says
+what was decided, why, and what follows from it.
+
+## 2026-11-18: Local development without Docker
+
+- **Why:**
+  - Hardware virtualization (AMD SVM Mode) is off in the owner's BIOS, so WSL 2 and Docker Desktop can't start.
+  - Rather than change the BIOS, the owner chose to run the database natively.
+- **What runs locally:**
+  - PostgreSQL 18.7 (EDB build, via winget) as a Windows service.
+  - PostGIS 3.7.0 (the OSGeo bundle), the same major versions as the `postgis/postgis:18-3.7` image.
+  - The API, worker and frontend run directly on Windows.
+- **PostGIS bundle workaround:**
+  - The bundle's `bin\libcurl.dll` (curl 8.20) needs DLLs the bundle doesn't ship.
+  - It was replaced with the bundle's own `bin\postgisgui\libcurl.dll` (curl 8.7.1), whose dependencies are all present.
+  - PostGIS only calls curl for PROJ network grids and remote rasters. Both are off by default (`NETWORK_ENABLED=OFF`) and unused here.
+  - PostgreSQL's own OpenSSL (3.5.9), zlib, iconv, lz4 and zstd were kept. They're newer than the bundle's (OpenSSL 3.0.7).
+- **Docker:** the Docker files remain the reference for CI and production. Until Docker runs locally, they are only exercised in CI.
+- **For M2, Latvian sorting:** the default collations differ between machines: Windows uses `English_United States.1252` and the Linux image uses `en_US.utf8`. Sort Latvian text with an explicit ICU collation (e.g. `lv-x-icu`) so the order is the same everywhere.
+
+## 2026-11-18: Stack accepted
+
+The owner accepted the proposed stack on 2026-11-18.
+
+### Globe: MapLibre GL JS v6 instead of CesiumJS
+
+- **Why:**
+  - Cesium ion's free Community plan is for personal and non-commercial use only.
+  - It caps global imagery at 1,000 sessions a month and streaming at 15 GB a month. A public front page would exceed that quickly.
+  - The Commercial plan costs $149 a month, and the brief rules out paid data sources.
+  - Without ion, Cesium loses Cesium World Terrain, its water mask and its imagery, which were the reasons it was chosen.
+  - MapLibre GL JS v6 does globe projection, 3D terrain and sky/atmosphere. Terrain exaggeration and pin clustering are built in, and it is much lighter on phones.
+- **Consequences:**
+  - Animated water becomes a custom shader layer. It is the riskiest item in M1.
+  - The satellite imagery source is still open. M1 starts with a short comparison: Latvian state orthophotos look promising for close zoom.
+  - The map sits behind a `GlobeView` interface, so Cesium can come back if a paid ion plan is ever worth it.
+  - M1 in the brief says "Cesium globe"; read it as "the globe".
+
+### Python 3.14 instead of 3.12
+
+- **Why:**
+  - 3.12 has received security fixes only since April 2025.
+  - 3.14 gets bugfixes until October 2027 and has had a year of package wheels.
+  - 3.15, released 2026-10-09, is too new.
+- **Consequences:** uv installs 3.14 for the project. The system Python is left alone.
+
+### Frontend toolchain follows the current official Vite template
+
+- **Versions:** Node 26 LTS, Vite 8, React 19, TypeScript 7, Vitest 5, i18next.
+- **Linting:**
+  - **oxlint, not ESLint:** typescript-eslint doesn't support TypeScript 7 yet (it needs TypeScript below 6.1), and the official Vite template has moved to oxlint.
+  - **UI text rule:** a small local oxlint plugin (`frontend/lint/ui-strings.js`) rejects hardcoded UI text. It uses oxlint's JS plugin API, which is still in alpha. If that API breaks, move the check into a Vitest test using `oxc-parser`.
+- **Formatting:** Prettier.
+
+### Backend libraries
+
+FastAPI, SQLAlchemy 2.1, GeoAlchemy2 and psycopg 3, with Alembic for migrations. The import name is `app`, so renaming the codename doesn't mean renaming the package.
+
+### Worker: APScheduler fires timers; pipeline state lives in the database
+
+There is no job-queue library. Each candidate and story has status columns that the worker advances. Work survives restarts, and the admin UI reads state straight from the tables.
+
+### LLM roles
+
+- Scout and extractor: Claude Haiku 5.5 (`claude-haiku-5-5`).
+- Writer and fact-checker: Claude Opus 5.5 (`claude-opus-5-5`).
+- All roles are set in config. Outputs are structured JSON.
+- For the extractor, try the API's Citations feature, which returns quotes as exact character spans of the fetched text. The deterministic validator still re-checks every quote.
+- Rough cost estimate: $0.50–1 per published story. M4 logs the real numbers.
+
+### Database connections: 3-second connect timeout, and 127.0.0.1 instead of localhost
+
+- **The bug:** on Windows, psycopg waits forever on a refused connection unless `connect_timeout` is set. `/api/health` hung exactly when the database was down; it was found and reproduced on 2026-11-18.
+- **The fix:**
+  - Every connection now has a timeout (`DB_CONNECT_TIMEOUT_SECONDS`, default 3).
+  - A test checks that health answers 503 within seconds, both when the database refuses the connection and when it doesn't answer.
+- **127.0.0.1 instead of localhost:** local settings, the Vite proxy and CI all use `127.0.0.1`. Docker publishes Postgres on IPv4 only, and `localhost` tries IPv6 first. On Windows, that failed attempt costs a full timeout on every new connection.
+
+### Test client: httpx2
+
+Starlette 1.10 deprecates `httpx` for its TestClient. The dev dependency is `httpx2`, the successor from httpx's author.
+
+### Known npm advisory, accepted for now: picomatch ReDoS (GHSA-fc5q-39xc-vjpf)
+
+- **What:** `npm audit` reports 6 "high" findings. All six are this one advisory in picomatch ≤ 4.0.7, which Vite, Vitest, tinyglobby and fdir use for file globs.
+- **Status:** no patched release exists as of 2026-11-18. npm's suggested "fix" would downgrade Vite and Vitest by major versions.
+- **Why it's acceptable:**
+  - The attack needs an attacker-controlled glob pattern.
+  - picomatch only runs in dev/build tooling, with our own patterns.
+  - It is never shipped to browsers.
+- **Follow-up:** Dependabot will open the update when a fix ships. Re-run `npm audit` then.
+
+### Database: Postgres 18 + PostGIS 3.7 (`postgis/postgis:18-3.7`)
+
+Postgres 18 images keep data in `/var/lib/postgresql/18/docker`, so the volume mounts at `/var/lib/postgresql`.
+
+### Production serving
+
+- Caddy serves the built frontend, proxies `/api` and handles HTTPS.
+- Per-story OpenGraph tags (M7) will come from a small backend route that share crawlers hit. No server-side rendering is needed.
+
+## 2026-11-17: Design defaults
+
+The owner was told these would apply unless they objected, and nobody has objected yet.
+
+- **Quotes** are stored and validated in their original language, because a translated quote can't pass a verbatim check. Translations are labelled "our translation", with the original one click away.
+- **Independence** means a different origin, not just a different website.
+  - Wire copy (LETA, BNS) republished by several outlets counts as one source.
+  - Owner groups live in the source registry, and the owner verifies them. Don't guess media ownership.
+- **Primary documents:** a URL on an admin-editable allowlist of official domains, e.g. Saeima, likumi.lv, the TAP portal, Latvijas Vēstnesis, courts, KNAB, Valsts kontrole and CSP.
+- **Paywalls are never bypassed.**
+  - A paywalled article may appear in "How it was covered", described from its public headline and lead.
+  - Only publicly readable text can back quotes and claims.
+- **The fetcher:**
+  - honours robots.txt and machine-readable text-and-data-mining (TDM) opt-outs;
+  - identifies itself with its own user agent;
+  - never serves fetched text publicly.
+- **M2 seed stories** are obviously fictional, for development only, and never loaded in production.
+- **Satire cast:** only Kulbergs is seeded. The assistant's knowledge ends before the 3 October 2026 Saeima election, so parties and other cast members come from the owner.
+- **Image prompts** describe the style in words ("surreal, hyper-detailed digital editorial illustration") instead of naming Beeple.
+- **Imprint page:** an imprint names the responsible editor.
+  - AI Act Article 50 has applied since 2 August 2026.
+  - Its exemption for AI-assisted text on public-interest matters needs human review *and* a person with editorial responsibility.
+
+## Open questions (as of 2026-11-18)
+
+1. **GitHub:** a private repo for CI, and who creates it. Until it exists, the Docker stack, the workflow itself and the secret scan have never run.
+2. **Commercial use:** ads, subscriptions or a company behind the site? This affects which imagery and data licences fit.
+3. **Visual identity:** a logo, colours or fonts to follow. Neutral and dark until then.
+4. **LLM spending cap:** proposed default is a $2/day hard stop.
+5. **Hosting:** proposed default is a small EU VPS (e.g. Hetzner) running Compose with Caddy.
+6. **Caricature art (M5):** manual upload only at first, or an image provider.

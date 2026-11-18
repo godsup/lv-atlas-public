@@ -1,0 +1,16 @@
+# Production entry point: serves the built single-page app and proxies /api to FastAPI.
+# SITE_ADDRESS ":80" serves plain HTTP (local runs, CI smoke test). Set it to your domain
+# and Caddy obtains HTTPS certificates automatically.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy {$API_UPSTREAM:backend:8000}
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

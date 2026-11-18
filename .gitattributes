@@ -1,0 +1,9 @@
+# LF everywhere, including Windows checkouts: Dockerfiles and scripts run in Linux containers.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.pmtiles binary

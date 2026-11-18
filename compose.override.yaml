@@ -1,0 +1,55 @@
+# Development overrides, loaded automatically by `docker compose up`.
+# Source folders are bind-mounted and the servers reload on change. A Windows host doesn't
+# deliver file-change events into Linux containers, so the watchers poll instead.
+services:
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  migrate:
+    build:
+      target: dev
+    volumes:
+      - ./backend:/app
+
+  backend:
+    build:
+      target: dev
+    command:
+      - uvicorn
+      - app.main:create_app
+      - --factory
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --reload
+      - --reload-dir
+      - src
+    environment:
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes:
+      - ./backend:/app
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  worker:
+    build:
+      target: dev
+    command: ["watchfiles", "--filter", "python", "python -m app.worker", "src"]
+    environment:
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes:
+      - ./backend:/app
+
+  frontend:
+    build:
+      target: dev
+    environment:
+      API_PROXY_TARGET: http://backend:8000
+      WATCH_POLLING: "true"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports: !override
+      - "127.0.0.1:5173:5173"

@@ -1,0 +1,26 @@
+{
+  "app": {
+    "name": "lv-atlas",
+    "tagline": "News on a map. Every claim shows its source.",
+    "status": "Project scaffold (M0). The globe and the stories come in the next milestones."
+  },
+  "language": {
+    "label": "Language",
+    "lv": "Latviski",
+    "en": "English"
+  },
+  "health": {
+    "title": "System status",
+    "checking": "Checking…",
+    "unreachable": "Couldn't reach the API.",
+    "api": "API",
+    "database": "Database",
+    "postgis": "PostGIS",
+    "worker": "Background worker",
+    "ok": "running",
+    "down": "down",
+    "workerSeen": "last heartbeat {{seconds}} s ago",
+    "workerNever": "hasn't checked in yet",
+    "refresh": "Check again"
+  }
+}
