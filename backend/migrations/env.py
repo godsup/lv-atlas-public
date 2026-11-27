@@ -6,7 +6,7 @@ from alembic import context
 from geoalchemy2 import alembic_helpers
 from sqlalchemy import Connection, create_engine, pool
 
-from app.alembic_support import extension_tables, make_include_object
+from app.alembic_support import make_include_object
 from app.config import get_settings
 from app.models import Base
 
@@ -31,7 +31,7 @@ def run_migrations_offline() -> None:
         url=get_settings().database_url.render_as_string(hide_password=False),
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
-        include_object=make_include_object(frozenset()),
+        include_object=make_include_object(None),
         **CONFIGURE_OPTIONS,
     )
     with context.begin_transaction():
@@ -39,9 +39,12 @@ def run_migrations_offline() -> None:
 
 
 def _run(connection: Connection) -> None:
+    # Run nothing on `connection` before begin_transaction(): an open transaction makes
+    # Alembic skip its commit (see make_include_object). test_cli_upgrade_commits_the_migration
+    # guards this.
     context.configure(
         connection=connection,
-        include_object=make_include_object(extension_tables(connection)),
+        include_object=make_include_object(connection),
         **CONFIGURE_OPTIONS,
     )
     with context.begin_transaction():
