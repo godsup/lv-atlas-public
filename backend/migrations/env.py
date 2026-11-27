@@ -6,7 +6,7 @@ from alembic import context
 from geoalchemy2 import alembic_helpers
 from sqlalchemy import Connection, create_engine, pool
 
-from app.alembic_support import include_object
+from app.alembic_support import extension_tables, make_include_object
 from app.config import get_settings
 from app.models import Base
 
@@ -19,7 +19,6 @@ target_metadata = Base.metadata
 CONFIGURE_OPTIONS = {
     "target_metadata": target_metadata,
     "compare_type": True,
-    "include_object": include_object,
     # GeoAlchemy2 hooks: render spatial columns and indexes correctly in autogenerate.
     "process_revision_directives": alembic_helpers.writer,
     "render_item": alembic_helpers.render_item,
@@ -27,10 +26,12 @@ CONFIGURE_OPTIONS = {
 
 
 def run_migrations_offline() -> None:
+    # Offline mode only renders SQL; with no database to ask, no extension tables are known.
     context.configure(
         url=get_settings().database_url.render_as_string(hide_password=False),
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
+        include_object=make_include_object(frozenset()),
         **CONFIGURE_OPTIONS,
     )
     with context.begin_transaction():
@@ -38,7 +39,11 @@ def run_migrations_offline() -> None:
 
 
 def _run(connection: Connection) -> None:
-    context.configure(connection=connection, **CONFIGURE_OPTIONS)
+    context.configure(
+        connection=connection,
+        include_object=make_include_object(extension_tables(connection)),
+        **CONFIGURE_OPTIONS,
+    )
     with context.begin_transaction():
         context.run_migrations()
 

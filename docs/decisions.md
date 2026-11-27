@@ -12,6 +12,10 @@ what was decided, why, and what follows from it.
   - `astral-sh/setup-uv` no longer publishes major-version tags like `v10`, which broke the first CI run.
   - Dependabot updates the hashes and the version comments together.
 - **First CI run (2026-11-27):** the Docker stack smoke test passed, the first time any Docker part ran. It built both production images, started PostGIS 18 / 3.7, ran the migrations and started the API and worker, and checked `/api/health` through Caddy. Frontend checks and the secret scan passed too. The backend job failed only on the missing `setup-uv@v10` tag.
+- **Alembic leaves extension tables alone:**
+  - **The problem:** the `postgis/postgis` image installs `postgis_topology` and adds its schema to the search path. SQLAlchemy reflects every table on the search path, so autogenerate, and the models-match-migrations test on CI, wanted to drop PostGIS's `topology` and `layer` tables.
+  - **The fix:** Alembic's filter asks Postgres which tables belong to an extension (`pg_depend`) instead of matching names, so a future app table called `layer` is still compared.
+  - **Tests:** the test database now installs `postgis_topology` too, so local runs match CI and production.
 - **Commit author:** commits are authored as `lv-atlas <61556274+godsup@users.noreply.github.com>`. This is a repo-local git setting, chosen by the owner. If the repository is ever made public, that email becomes visible in the history; switch to the GitHub noreply address before then.
 
 ## 2026-11-18: Local development without Docker

@@ -14,6 +14,7 @@ from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
+from sqlalchemy.pool import NullPool
 
 from app.config import Settings
 from app.main import create_app
@@ -51,6 +52,16 @@ def _create_database_if_missing(settings: Settings) -> None:
                 conn.execute(text(f"CREATE DATABASE {quoted}"))
     finally:
         admin.dispose()
+
+    # Match the postgis/postgis image (CI and production), which installs postgis_topology
+    # in the database it creates and adds the topology schema to the search path. Its own
+    # short-lived connection, because the search path change applies to new sessions only.
+    image_like = create_engine(settings.database_url, poolclass=NullPool)
+    try:
+        with image_like.begin() as conn:
+            conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis_topology CASCADE"))
+    finally:
+        image_like.dispose()
 
 
 @pytest.fixture(scope="session")
