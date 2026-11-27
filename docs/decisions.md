@@ -17,6 +17,10 @@ what was decided, why, and what follows from it.
   - **The fix:** Alembic's filter asks Postgres which tables belong to an extension (`pg_depend`) instead of matching names, so a future app table called `layer` is still compared.
   - **Tests:** the test database now installs `postgis_topology` too, so local runs match CI and production.
   - **Pitfall, caught by the CI smoke test:** the lookup must run lazily, inside Alembic's transaction. The first version queried in `env.py` before `begin_transaction()`. SQLAlchemy then opened a transaction, Alembic left the commit to the caller, and `alembic upgrade head` from the command line was silently rolled back. A test now runs the real command-line path.
+- **Dependabot handles libraries, not runtimes:**
+  - **Library updates:** Dependabot proposes them monthly, grouped (minor and patch together). Each PR is merged once its CI is green.
+  - **Runtime versions** (Python, Node and Postgres majors) are upgraded by hand: each one spans several files, and a new Postgres major also needs a data migration. `.github/dependabot.yml` ignores them.
+  - **PR #1** (Python image 3.14 → 3.15) was closed for this reason. It also broke the Docker stack.
 - **Commit author:** commits are authored as `lv-atlas <61556274+godsup@users.noreply.github.com>`. This is a repo-local git setting, chosen by the owner. If the repository is ever made public, that email becomes visible in the history; switch to the GitHub noreply address before then.
 
 ## 2026-11-18: Local development without Docker

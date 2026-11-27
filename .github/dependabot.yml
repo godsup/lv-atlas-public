@@ -1,4 +1,8 @@
 # Monthly, grouped update PRs: enough to stay current without a PR flood for one maintainer.
+#
+# Runtime versions are upgraded deliberately, not by Dependabot (see docs/decisions.md):
+# each one spans several files (Dockerfile, CI, .python-version / package.json engines), and a
+# new Postgres major also needs a data migration. Patch-level image updates still come through.
 version: 2
 updates:
   - package-ecosystem: uv
@@ -21,11 +25,19 @@ updates:
     directories: [/backend, /frontend]
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: node
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: postgis/postgis
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /
