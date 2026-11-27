@@ -3,6 +3,17 @@
 Decisions that change or sharpen the brief ([SPEC.md](SPEC.md)), newest first. Each entry says
 what was decided, why, and what follows from it.
 
+## 2026-11-27: Code hosting and CI on GitHub
+
+- **Repository:** private, at <https://github.com/godsup/lv-atlas>, under the owner's GitHub account `godsup`.
+- **CI:** GitHub Actions runs on every push to `main` and on every pull request. It is the only place the Docker images, the compose stack and the secret scan run, because Docker can't run on the owner's PC.
+- **Actions pinned to commit hashes:** GitHub Actions are pinned to full commit hashes, with the version in a comment, for example `actions/checkout@3d3c42e… # v7.0.1`.
+  - A tag can be moved to point at different code; a commit hash can't. That matters once CI holds secrets.
+  - `astral-sh/setup-uv` no longer publishes major-version tags like `v10`, which broke the first CI run.
+  - Dependabot updates the hashes and the version comments together.
+- **First CI run (2026-11-27):** the Docker stack smoke test passed, the first time any Docker part ran. It built both production images, started PostGIS 18 / 3.7, ran the migrations and started the API and worker, and checked `/api/health` through Caddy. Frontend checks and the secret scan passed too. The backend job failed only on the missing `setup-uv@v10` tag.
+- **Commit author:** commits are authored as `lv-atlas <61556274+godsup@users.noreply.github.com>`. This is a repo-local git setting, chosen by the owner. If the repository is ever made public, that email becomes visible in the history; switch to the GitHub noreply address before then.
+
 ## 2026-11-18: Local development without Docker
 
 - **Why:**
@@ -126,9 +137,8 @@ The owner was told these would apply unless they objected, and nobody has object
 
 ## Open questions (as of 2026-11-18)
 
-1. **GitHub:** a private repo for CI, and who creates it. Until it exists, the Docker stack, the workflow itself and the secret scan have never run.
-2. **Commercial use:** ads, subscriptions or a company behind the site? This affects which imagery and data licences fit.
-3. **Visual identity:** a logo, colours or fonts to follow. Neutral and dark until then.
-4. **LLM spending cap:** proposed default is a $2/day hard stop.
-5. **Hosting:** proposed default is a small EU VPS (e.g. Hetzner) running Compose with Caddy.
-6. **Caricature art (M5):** manual upload only at first, or an image provider.
+1. **Commercial use:** ads, subscriptions or a company behind the site? This affects which imagery and data licences fit.
+2. **Visual identity:** a logo, colours or fonts to follow. Neutral and dark until then.
+3. **LLM spending cap:** proposed default is a $2/day hard stop.
+4. **Hosting:** proposed default is a small EU VPS (e.g. Hetzner) running Compose with Caddy.
+5. **Caricature art (M5):** manual upload only at first, or an image provider.
