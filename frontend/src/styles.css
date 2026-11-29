@@ -2,6 +2,7 @@
   color-scheme: dark;
   --bg: #0b1220;
   --panel: #121b2e;
+  --panel-glass: rgb(14 22 38 / 86%);
   --border: #2a3a57;
   --text: #e6edf7;
   --muted: #9aa7bd;
@@ -25,48 +26,14 @@
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  height: 100%;
+}
+
 body {
   margin: 0;
-}
-
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  max-width: 40rem;
-  min-height: 100vh;
-  margin: 0 auto;
-  padding: 2rem 1.25rem;
-}
-
-.page-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.page-header h1 {
-  margin: 0;
-  font-size: 1.75rem;
-  letter-spacing: 0.02em;
-}
-
-.page-main {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.tagline {
-  margin: 0;
-  color: var(--muted);
-}
-
-.language-switcher {
-  display: flex;
-  gap: 0.25rem;
 }
 
 button {
@@ -79,11 +46,18 @@ button {
   cursor: pointer;
 }
 
-button:hover {
+button:hover:not(:disabled) {
   border-color: var(--accent);
 }
 
-button:focus-visible {
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -91,6 +65,202 @@ button:focus-visible {
 button[aria-pressed="true"] {
   border-color: var(--accent);
   background: #1c2a44;
+}
+
+/* ---- Page frame: header, full-bleed globe, status bar ---- */
+
+.app {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100dvh;
+}
+
+.topbar {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.2rem;
+  letter-spacing: 0.02em;
+}
+
+.tagline {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.language-switcher {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.globe,
+.globe-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* MapLibre's stylesheet makes its container position: relative, so size it explicitly. */
+.globe-map {
+  width: 100%;
+  height: 100%;
+}
+
+.globe-message {
+  position: absolute;
+  top: 45%;
+  right: 1rem;
+  left: 1rem;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---- Controls over the globe ---- */
+
+.controls-overlay {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 1;
+  width: min(21rem, calc(100% - 2rem));
+}
+
+.globe-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--panel-glass);
+  backdrop-filter: blur(6px);
+}
+
+.region-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.region-picker button {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.9rem;
+}
+
+.relief-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.9rem;
+}
+
+.relief-control input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.toggle input {
+  accent-color: var(--accent);
+}
+
+.locate {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.locate button {
+  align-self: flex-start;
+}
+
+.hint,
+.locate-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.locate-status:empty {
+  display: none;
+}
+
+/* Always visible, so nobody mistakes exaggerated relief for real scale. Top right, beside the
+   zoom buttons, where the map's attribution can never cover it. */
+.relief-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 3.4rem;
+  z-index: 1;
+  margin: 0;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-glass);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* The user's position, drawn by MapLibre outside React. */
+.user-location {
+  width: 18px;
+  height: 18px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 6px rgb(127 209 255 / 35%);
+}
+
+/* ---- Status bar with the system status popover ---- */
+
+.statusbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.system-status summary {
+  cursor: pointer;
+}
+
+.system-status[open] > .health {
+  position: absolute;
+  right: 1rem;
+  bottom: calc(100% + 0.5rem);
+  width: min(24rem, calc(100vw - 2rem));
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 1rem;
 }
 
 .health {
@@ -143,8 +313,41 @@ button[aria-pressed="true"] {
   font-size: 0.9rem;
 }
 
-.page-footer {
-  margin-top: auto;
-  color: var(--muted);
-  font-size: 0.85rem;
+/* ---- Phones: the controls sit below the map, so the map's credits never cover them ---- */
+
+@media (max-width: 640px) {
+  .tagline {
+    display: none;
+  }
+
+  .stage {
+    display: grid;
+    grid-template-rows: 1fr auto;
+  }
+
+  .globe {
+    position: relative;
+    inset: auto;
+  }
+
+  .controls-overlay {
+    position: static;
+    width: auto;
+    padding: 0.5rem;
+  }
+
+  .globe-controls {
+    max-height: 38dvh;
+    overflow-y: auto;
+  }
+
+  .relief-badge {
+    top: 0.5rem;
+    right: auto;
+    left: 0.5rem;
+  }
+
+  .statusbar > span {
+    display: none;
+  }
 }

@@ -16,7 +16,7 @@ Every story shows its sources, who said what, and which claims are confirmed and
 | Milestone | Scope | State |
 |---|---|---|
 | M0 | Scaffold: repo, Docker, lint/test setup, CI | done (Docker stack checked in CI only) |
-| M1 | Globe | not started |
+| M1 | Globe | done (Esri imagery once a key is set) |
 | M2 | Stories on the map | not started |
 | M3 | Ingestion | not started |
 | M4 | Agent newsroom | not started |
@@ -92,6 +92,19 @@ Use this when Docker can't run on your machine, for example because hardware vir
    - **Known issue in bundle 3.7.0:** its `bin\libcurl.dll` needs `libbrotlidec.dll` and `libnghttp2-14.dll`, which the bundle doesn't ship, so `CREATE EXTENSION postgis` fails with "module could not be found". Fix it by copying the bundle's `bin\postgisgui\libcurl.dll` over `bin\libcurl.dll`.
 3. **Create the database:** `psql -h 127.0.0.1 -U lv_atlas -d postgres -c "CREATE DATABASE lv_atlas"`.
 4. **Run everything as in light mode.** The migrations enable PostGIS in the database.
+
+## Esri imagery key
+
+The globe uses **Esri World Imagery**, which needs a free ArcGIS Location Platform API key. Without one, it falls back to EOX Sentinel-2 cloudless 2016, which needs no key.
+
+1. **Create a free account** at <https://location.arcgis.com/>.
+2. **Create an API key:** Content → New item → Developer credentials → API key credentials.
+   - Under **privileges**, enable *Location services → Basemaps*.
+   - Under **referrers**, add `http://localhost:5173` and `http://localhost:4173`, and later your site's address. The key is visible in the browser, so the referrer list is what stops others from using it.
+3. **Add it to `.env`:** `VITE_ESRI_API_KEY=…`. The dev server picks it up when it restarts.
+4. **Check usage:** 2 million tiles a month are free, then $0.15 per 1,000. Look at your account's usage and billing settings before launch.
+
+If Esri rejects the key (expired, wrong referrer), the globe logs a warning in the browser console and switches to the EOX imagery.
 
 ## Production-like stack
 

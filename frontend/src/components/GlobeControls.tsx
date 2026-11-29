@@ -1,0 +1,98 @@
+import { useTranslation } from "react-i18next";
+import type { LocationFailure } from "../globe/geolocation.ts";
+import { REGION_ORDER } from "../globe/regions.ts";
+import { RELIEF } from "../globe/relief.ts";
+import type { RegionId } from "../globe/types.ts";
+
+export type LocateState =
+  | { kind: "idle" }
+  | { kind: "locating" }
+  | { kind: "found" }
+  | { kind: "failed"; reason: LocationFailure };
+
+interface GlobeControlsProps {
+  disabled: boolean;
+  region: RegionId;
+  onRegion: (region: RegionId) => void;
+  relief: number;
+  onRelief: (factor: number) => void;
+  water: boolean;
+  onWater: (enabled: boolean) => void;
+  locate: LocateState;
+  onLocate: () => void;
+}
+
+export function GlobeControls(props: GlobeControlsProps) {
+  const { t } = useTranslation();
+  const { disabled, region, relief, water, locate } = props;
+
+  const locateMessage = {
+    idle: "",
+    locating: "",
+    found: t("globe.located"),
+    failed:
+      locate.kind === "failed"
+        ? {
+            denied: t("globe.locateDenied"),
+            unavailable: t("globe.locateUnavailable"),
+            unsupported: t("globe.locateUnsupported"),
+          }[locate.reason]
+        : "",
+  }[locate.kind];
+
+  return (
+    <section className="globe-controls" aria-label={t("globe.controls")}>
+      <div className="region-picker" role="group" aria-label={t("globe.regions")}>
+        {REGION_ORDER.map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={region === id}
+            disabled={disabled}
+            onClick={() => props.onRegion(id)}
+          >
+            {t(`globe.region.${id}`)}
+          </button>
+        ))}
+      </div>
+
+      <label className="relief-control">
+        <span>{t("globe.reliefSlider")}</span>
+        <input
+          type="range"
+          min={RELIEF.min}
+          max={RELIEF.max}
+          step={RELIEF.step}
+          value={relief}
+          disabled={disabled}
+          aria-valuetext={t("globe.relief", { factor: relief })}
+          onChange={(event) => props.onRelief(Number(event.target.value))}
+        />
+      </label>
+
+      <label className="toggle">
+        <input
+          type="checkbox"
+          checked={water}
+          disabled={disabled}
+          onChange={(event) => props.onWater(event.target.checked)}
+        />
+        <span>{t("globe.water")}</span>
+      </label>
+
+      <div className="locate">
+        <button
+          type="button"
+          disabled={disabled || locate.kind === "locating"}
+          onClick={props.onLocate}
+        >
+          {locate.kind === "locating" ? t("globe.locating") : t("globe.locate")}
+        </button>
+        <p className="hint">{t("globe.locatePrivacy")}</p>
+        <p className="locate-status" role="status">
+          {locateMessage}
+        </p>
+      </div>
+    </section>
+  );
+}

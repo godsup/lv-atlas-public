@@ -3,6 +3,46 @@
 Decisions that change or sharpen the brief ([SPEC.md](SPEC.md)), newest first. Each entry says
 what was decided, why, and what follows from it.
 
+## 2026-11-30: Milestone 1, the globe
+
+### Satellite imagery: Esri World Imagery, with EOX 2016 as the fallback
+
+- **Choice:** the owner compared central Riga in three sources side by side and chose **Esri World Imagery**, which is by far the sharpest.
+- **Requirements:**
+  - An ArcGIS Location Platform API key (`VITE_ESRI_API_KEY`), which the owner creates. The README has the steps.
+  - Because the key is visible in the browser, restrict it by referrer.
+- **Cost:** 2 million basemap tiles a month are free, then $0.15 per 1,000 (Esri's pricing page, 2026-11-30). It's unconfirmed whether usage beyond that is billed or blocked, so check the account before launch.
+- **Attribution:** "Powered by Esri | Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community", taken from the service's own metadata (Maxar's imagery business is now Vantor).
+- **Fallback:** with no key, or when Esri rejects it (401/403/498/499), the globe shows **EOX Sentinel-2 cloudless 2016**. It's CC BY 4.0 and needs no account, so a bad key never blanks the map.
+- **Rejected options:**
+  - **EOX 2025:** crisp, but non-commercial only (CC BY-NC-SA).
+  - **LĢIA orthophotos** (open, CC BY): they're published only in LKS-92 (EPSG:3059). Reprojecting on the fly took 21 s per tile, and the open cycles on that server are old. Worth revisiting with a reprojection and tiling pipeline for sharp Latvian close-ups.
+
+### Other map data (all free, no keys)
+
+- **Terrain:** AWS Terrain Tiles (Mapzen "terrarium" encoding).
+- **Place names, country borders and water outlines:** OpenFreeMap (OpenStreetMap data), with names in the UI language (`name:lv` / `name:en`).
+
+### How the globe is built
+
+- **Interface:** MapLibre sits behind `GlobeView` (`frontend/src/globe/types.ts`). All MapLibre code is in `maplibreGlobe.ts`, which is loaded lazily together with MapLibre.
+- **Worker:** MapLibre 6 finds its web worker by renaming its own file. That breaks under Vite's dev pre-bundling, and in production builds the worker file isn't emitted at all. The fix is `setWorkerUrl` with a `?worker&url` import. Plain `?url` doesn't work: in dev, Vite injects its page client into the file, which crashes inside a worker.
+- **Readiness:** the globe counts as ready on `style.load`, not `load`. `load` waits for every tile of the first view, which kept the controls disabled.
+- **Animated water:**
+  - A faint static blue tint on all water.
+  - A seamless pattern of moving glints, updated about 12 times a second and registered through `setMissingStyleImageResolver` so the first tiles get it too.
+  - The animation is off by default on phones and with reduced motion, and a toggle controls it.
+- **Lite mode:** on phones (coarse pointer and a narrow screen) or weak devices (under 4 GB memory, Save-Data), the map renders at 1.5× resolution at most, without antialiasing and without the water animation. Without WebGL 2, a message replaces the globe.
+- **Layout:**
+  - On phones, the controls sit **below** the map, because the map's credits (which must stay visible) would otherwise cover them.
+  - On desktop, regions are framed beside the controls panel.
+  - Padding changes wait for camera flights to end; otherwise they cancel them.
+- **Map labels:** the zoom, compass and credits buttons use our locale files (MapLibre's `locale` option, and relabelled when the language changes).
+- **Performance (production build, localhost):**
+  - page shell interactive in about 0.1 s;
+  - globe ready in about 0.24 s;
+  - first imagery tile in about 0.3 s.
+
 ## 2026-11-27: Code hosting and CI on GitHub
 
 - **Repository:** private, at <https://github.com/godsup/lv-atlas>, under the owner's GitHub account `godsup`.

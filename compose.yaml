@@ -72,6 +72,9 @@ services:
     build:
       context: ./frontend
       target: prod
+      args:
+        # Baked into the built JavaScript; empty means the EOX fallback imagery.
+        VITE_ESRI_API_KEY: ${VITE_ESRI_API_KEY:-}
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-:80}
     ports:

@@ -48,6 +48,7 @@ services:
     environment:
       API_PROXY_TARGET: http://backend:8000
       WATCH_POLLING: "true"
+      VITE_ESRI_API_KEY: ${VITE_ESRI_API_KEY:-}
     volumes:
       - ./frontend:/app
       - /app/node_modules

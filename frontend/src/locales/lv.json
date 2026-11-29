@@ -2,12 +2,45 @@
   "app": {
     "name": "lv-atlas",
     "tagline": "Ziņas kartē. Katram apgalvojumam redzams avots.",
-    "status": "Projekta karkass (M0). Globuss un ziņas būs nākamajos posmos."
+    "status": "Posms M1: globuss. Ziņas kartē parādīsies posmā M2."
   },
   "language": {
     "label": "Valoda",
     "lv": "Latviski",
     "en": "English"
+  },
+  "globe": {
+    "label": "Zemes globuss",
+    "loading": "Ielādē globusu…",
+    "failed": "Globusu neizdevās ielādēt. Pārlādējiet lapu.",
+    "unsupported": "Šis pārlūks vai ierīce nevar parādīt 3D globusu (vajadzīgs WebGL 2).",
+    "controls": "Kartes iestatījumi",
+    "regions": "Reģions",
+    "region": {
+      "latvia": "Latvija",
+      "baltics": "Baltija",
+      "nordicBaltic": "Ziemeļvalstis un Baltija",
+      "europe": "Eiropa",
+      "world": "Pasaule"
+    },
+    "relief": "Reljefs ×{{factor}}",
+    "reliefSlider": "Reljefa pārspīlējums",
+    "reliefNote": "Augstumi ir pārspīlēti, lai līdzenais reljefs būtu saskatāms. Tas nav reālais mērogs.",
+    "water": "Kustīgs ūdens",
+    "locate": "Rādīt manu atrašanās vietu",
+    "locating": "Nosaka atrašanās vietu…",
+    "locatePrivacy": "Atrašanās vieta netiek sūtīta uz serveri.",
+    "located": "Jūsu atrašanās vieta ir parādīta kartē.",
+    "locateDenied": "Atrašanās vietas piekļuve ir liegta.",
+    "locateUnavailable": "Atrašanās vietu neizdevās noteikt.",
+    "locateUnsupported": "Šis pārlūks nevar noteikt atrašanās vietu.",
+    "youAreHere": "Jūs esat šeit"
+  },
+  "map": {
+    "zoomIn": "Tuvināt",
+    "zoomOut": "Attālināt",
+    "resetBearing": "Velciet, lai pagrieztu karti; noklikšķiniet, lai atgrieztos ziemeļu virzienā",
+    "toggleAttribution": "Rādīt vai slēpt datu avotus"
   },
   "health": {
     "title": "Sistēmas stāvoklis",

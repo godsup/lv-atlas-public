@@ -10,7 +10,7 @@ export const DEFAULT_LANGUAGE: Language = "lv";
 
 const STORAGE_KEY = "lv-atlas.language";
 
-function isLanguage(value: unknown): value is Language {
+export function isLanguage(value: unknown): value is Language {
   return typeof value === "string" && (LANGUAGES as readonly string[]).includes(value);
 }
 

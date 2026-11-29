@@ -2,12 +2,45 @@
   "app": {
     "name": "lv-atlas",
     "tagline": "News on a map. Every claim shows its source.",
-    "status": "Project scaffold (M0). The globe and the stories come in the next milestones."
+    "status": "Milestone M1: the globe. Stories appear on the map in M2."
   },
   "language": {
     "label": "Language",
     "lv": "Latviski",
     "en": "English"
+  },
+  "globe": {
+    "label": "Globe",
+    "loading": "Loading the globe…",
+    "failed": "The globe couldn't be loaded. Please reload the page.",
+    "unsupported": "This browser or device can't show the 3D globe (it needs WebGL 2).",
+    "controls": "Map settings",
+    "regions": "Region",
+    "region": {
+      "latvia": "Latvia",
+      "baltics": "Baltics",
+      "nordicBaltic": "Nordics + Baltics",
+      "europe": "Europe",
+      "world": "World"
+    },
+    "relief": "Relief ×{{factor}}",
+    "reliefSlider": "Relief exaggeration",
+    "reliefNote": "Heights are exaggerated so that flat terrain stays visible. This is not true scale.",
+    "water": "Moving water",
+    "locate": "Show my location",
+    "locating": "Finding your location…",
+    "locatePrivacy": "Your location is never sent to the server.",
+    "located": "Your location is shown on the map.",
+    "locateDenied": "Location access was denied.",
+    "locateUnavailable": "Your location couldn't be determined.",
+    "locateUnsupported": "This browser can't share its location.",
+    "youAreHere": "You are here"
+  },
+  "map": {
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "resetBearing": "Drag to rotate the map, click to reset north",
+    "toggleAttribution": "Show or hide the data sources"
   },
   "health": {
     "title": "System status",

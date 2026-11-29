@@ -16,6 +16,14 @@ Before starting work, read [docs/SPEC.md](docs/SPEC.md) (the brief) and [docs/de
 - Secrets live only in `.env`. Never commit keys.
 - All UI text goes in `frontend/src/locales/*.json` (Latvian primary, English second). The `ui-strings/no-literal` lint rule enforces this, and translation keys are type-checked.
 
+## Where things are
+
+- **Globe:** `frontend/src/globe/`.
+  - The app only talks to the `GlobeView` interface in `types.ts`.
+  - All MapLibre-specific code is in `maplibreGlobe.ts`, loaded lazily.
+  - Pure logic (regions, camera, style, water pattern, capabilities) lives in small modules covered by `globe-logic.test.ts`. jsdom has no WebGL, so `App.test.tsx` drives a stand-in GlobeView.
+- **Pitfalls already found:** see docs/decisions.md, "Milestone 1, the globe" (worker URL, `style.load`, padding during flights, MapLibre CSS overriding container position).
+
 ## Commands
 
 | Where | Commands |
