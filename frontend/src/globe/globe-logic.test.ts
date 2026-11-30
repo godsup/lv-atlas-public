@@ -48,17 +48,19 @@ describe("regions", () => {
 });
 
 describe("relief", () => {
-  it("keeps the factor between ×1 and ×10 in whole steps", () => {
-    expect(RELIEF.default).toBe(3);
+  it("keeps the factor between ×1 and ×100 in whole steps", () => {
+    expect(RELIEF.default).toBe(50);
     expect(clampRelief(0)).toBe(1);
-    expect(clampRelief(12)).toBe(10);
+    expect(clampRelief(120)).toBe(100);
     expect(clampRelief(4.4)).toBe(4);
     expect(clampRelief(Number.NaN)).toBe(RELIEF.default);
   });
 
   it("strengthens the hillshade as the relief grows", () => {
+    expect(hillshadeFor(1)).toBe(0.15);
     expect(hillshadeFor(1)).toBeLessThan(hillshadeFor(10));
-    expect(hillshadeFor(10)).toBeLessThanOrEqual(1);
+    expect(hillshadeFor(10)).toBeLessThan(hillshadeFor(50));
+    expect(hillshadeFor(100)).toBe(1);
   });
 });
 
@@ -220,13 +222,32 @@ describe("water pattern", () => {
     }
   });
 
-  it("is mostly transparent light over the imagery", () => {
+  it("is faint, soft light over the imagery", () => {
+    const size = WATER_PATTERN_SIZE;
     const frame = waterFrame(0);
-    expect(frame).toHaveLength(WATER_PATTERN_SIZE * WATER_PATTERN_SIZE * 4);
+    expect(frame).toHaveLength(size * size * 4);
+    const alpha = (x: number, y: number) => frame[(y * size + x) * 4 + 3] ?? 0;
     const alphas = frame.filter((_, i) => i % 4 === 3);
     const mean = alphas.reduce((sum, a) => sum + a, 0) / alphas.length;
-    expect(Math.max(...alphas)).toBeGreaterThan(60); // visible glints…
-    expect(mean).toBeLessThan(20); // …on mostly clear water
+    expect(Math.max(...alphas)).toBeGreaterThan(40); // visible swells…
+    expect(mean).toBeLessThan(40); // …that stay faint
+    // No sparkles: neighbouring pixels differ only a little.
+    let steepest = 0;
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 1; x < size; x += 1)
+        steepest = Math.max(steepest, Math.abs(alpha(x, y) - alpha(x - 1, y)));
+    }
+    expect(steepest).toBeLessThanOrEqual(3);
+  });
+
+  it("drifts slowly", () => {
+    const a = waterFrame(0);
+    const b = waterFrame(0.1); // one frame later
+    let biggest = 0;
+    for (let i = 3; i < a.length; i += 4)
+      biggest = Math.max(biggest, Math.abs((a[i] ?? 0) - (b[i] ?? 0)));
+    expect(biggest).toBeGreaterThan(0);
+    expect(biggest).toBeLessThanOrEqual(4);
   });
 
   describe("animated image", () => {

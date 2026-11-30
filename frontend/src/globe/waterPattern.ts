@@ -1,22 +1,24 @@
 /**
- * The animated water surface: a seamlessly tiling pattern of soft, moving glints, drawn over
- * every water area of the map at low opacity. MapLibre calls render() before each frame; a timer
- * asks for a new frame a dozen times a second, and between frames the map can rest.
+ * The animated water surface: a seamlessly tiling pattern of broad, soft patches of light that
+ * drift slowly, drawn over every water area of the map at low opacity. (The first version used
+ * small bright glints; the owner found them silly, see docs/decisions.md.) MapLibre calls
+ * render() before each frame; a timer asks for a new frame a few times a second, and between
+ * frames the map can rest.
  */
 
 export const WATER_IMAGE_ID = "lv-atlas-water";
-export const WATER_PATTERN_SIZE = 128;
-const FRAMES_PER_SECOND = 12;
+export const WATER_PATTERN_SIZE = 256;
+const FRAMES_PER_SECOND = 10;
 const TAU = Math.PI * 2;
 
-// Wave directions (whole numbers of waves per tile, so the pattern repeats seamlessly) and speeds.
-// Several directions keep the glints from lining up into a visible grid.
+// Wave directions (whole numbers of waves per tile, so the pattern repeats seamlessly) and speeds
+// in radians per second. Few, long waves moving slowly give gentle swells rather than sparkles.
 const WAVES = [
-  { kx: 1, ky: 2, speed: 0.9 },
-  { kx: 3, ky: -1, speed: -0.7 },
-  { kx: -2, ky: 3, speed: 0.5 },
-  { kx: 4, ky: 1, speed: -1.2 },
+  { kx: 1, ky: 1, speed: 0.35 },
+  { kx: 2, ky: -1, speed: -0.25 },
+  { kx: -1, ky: 2, speed: 0.2 },
 ] as const;
+const MAX_ALPHA = 90;
 
 /** Brightness 0..1 at a pixel. */
 export function waterLevel(x: number, y: number, timeSeconds: number, size: number): number {
@@ -27,17 +29,17 @@ export function waterLevel(x: number, y: number, timeSeconds: number, size: numb
   return (sum + WAVES.length) / (2 * WAVES.length);
 }
 
-/** RGBA pixels for one moment of the pattern: mostly clear, with sparse bright glints. */
+/** RGBA pixels for one moment of the pattern: soft, faint highlights with no hard edges. */
 export function waterFrame(timeSeconds: number, size = WATER_PATTERN_SIZE): Uint8ClampedArray {
   const pixels = new Uint8ClampedArray(size * size * 4);
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
       const level = waterLevel(x, y, timeSeconds, size);
       const i = (y * size + x) * 4;
-      pixels[i] = 214;
-      pixels[i + 1] = 236;
+      pixels[i] = 200;
+      pixels[i + 1] = 228;
       pixels[i + 2] = 255;
-      pixels[i + 3] = Math.round(level ** 6 * 170);
+      pixels[i + 3] = Math.round(level ** 2 * MAX_ALPHA);
     }
   }
   return pixels;

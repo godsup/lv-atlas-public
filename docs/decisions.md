@@ -3,6 +3,12 @@
 Decisions that change or sharpen the brief ([SPEC.md](SPEC.md)), newest first. Each entry says
 what was decided, why, and what follows from it.
 
+## 2026-11-30: Milestone 1 review
+
+- **Relief: default ×50, slider ×1–×100** (the brief said about ×3, up to ×10). The owner found ×10 not nearly enough and likes seeing mountains and ocean depths stand out. The hillshade grows with the logarithm of the factor and reaches full strength at ×100. The "Reljefs ×N" label stays.
+- **Water: glints replaced by slow, soft swells.** The owner found the sparkling glints silly. The pattern is now 256 px, three long waves drifting slowly, with faint smooth highlights (tested: no sharp pixel steps, small change per frame).
+- **Graphics need a lot more work, later.** The owner wants the look tuned (water, imagery, overall finish) but not now; it goes with M7 polish unless asked sooner.
+
 ## 2026-11-30: Milestone 1, the globe
 
 ### Satellite imagery: Esri World Imagery, with EOX 2016 as the fallback
@@ -30,7 +36,7 @@ what was decided, why, and what follows from it.
 - **Readiness:** the globe counts as ready on `style.load`, not `load`. `load` waits for every tile of the first view, which kept the controls disabled.
 - **Animated water:**
   - A faint static blue tint on all water.
-  - A seamless pattern of moving glints, updated about 12 times a second and registered through `setMissingStyleImageResolver` so the first tiles get it too.
+  - A seamless moving pattern (first glints, now soft swells: see "Milestone 1 review"), registered through `setMissingStyleImageResolver` so the first tiles get it too.
   - The animation is off by default on phones and with reduced motion, and a toggle controls it.
 - **Lite mode:** on phones (coarse pointer and a narrow screen) or weak devices (under 4 GB memory, Save-Data), the map renders at 1.5× resolution at most, without antialiasing and without the water animation. Without WebGL 2, a message replaces the globe.
 - **Layout:**

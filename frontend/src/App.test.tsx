@@ -73,12 +73,12 @@ describe("globe page", () => {
       "aria-pressed",
       "true",
     );
-    expect(screen.getByText("Reljefs ×3")).toBeInTheDocument();
+    expect(screen.getByText("Reljefs ×50")).toBeInTheDocument();
     expect(createGlobe).toHaveBeenCalledWith(
       expect.any(HTMLElement),
       expect.objectContaining({
         region: "latvia",
-        reliefExaggeration: 3,
+        reliefExaggeration: 50,
         language: "lv",
         ui: expect.objectContaining({ zoomIn: lv.map.zoomIn }),
       }),
@@ -115,7 +115,7 @@ describe("globe page", () => {
 
     await user.click(screen.getByRole("button", { name: en.language.en }));
 
-    expect(await screen.findByText("Relief ×3")).toBeInTheDocument();
+    expect(await screen.findByText("Relief ×50")).toBeInTheDocument();
     expect(mocks.view.setLanguage).toHaveBeenLastCalledWith(
       "en",
       expect.objectContaining({ zoomIn: en.map.zoomIn, title: en.globe.label }),
