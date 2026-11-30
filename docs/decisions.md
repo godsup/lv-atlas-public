@@ -3,6 +3,37 @@
 Decisions that change or sharpen the brief ([SPEC.md](SPEC.md)), newest first. Each entry says
 what was decided, why, and what follows from it.
 
+## 2026-11-30: Milestone 2, stories on the map
+
+### Sample stories are made up, and say so
+- The brief asks for hand-written seed stories. They can't use real quotes or claims: those need real, checked sources, which arrive with ingestion (M3) and the newsroom (M4). Inventing quotes for real politicians, or claims about real councils, would break the project's own rules.
+- So the four samples use **made-up people, councils, parties and outlets**, with links on `example.com`/`.org`/`.net` (domains reserved for examples). Only the pins sit on real places in Latvia.
+- Every sample is flagged `is_sample`: its headline starts with "Paraugs:"/"Sample:", the list shows a "Paraugs" tag, and the story opens with a note saying everything in it is made up.
+- Samples don't show the "AI-assisted, human-reviewed" label: nothing about them was AI-assisted.
+- `python -m app.seed` loads them and refuses to run with `APP_ENV=production`.
+
+### Data model
+- **Text in JSONB per language** (`{"lv": …, "en": …}`) instead of a column per language, so Russian can be added without migrations. Quotes are the exception: verbatim in the language they were said in, with an optional translation.
+- **Tables:** outlets (with `owner`, which the independence rule compares), sources (article, primary document or statement; articles must name an outlet), stories (PostGIS `GEOMETRY`: a point or an area), core sentences, claims, quotes, picture items (criticism, response, documents), coverage and corrections. Join tables link sentences to claims and claims and picture items to sources.
+- A story's **sources list** isn't stored separately: it is every source the story cites, in the order it first cites them.
+- A **sentence's status** is the weakest of its claims': one merely claimed claim makes the sentence claimed (dashed underline).
+
+### The hard rules that can be checked now run in code
+`app/stories/rules.py` checks every story before it is stored (`save_bundle` stores nothing if any rule fails), with tests for each rule and for ways around them:
+- `confirmed` needs a primary document or articles from **two different owners**. Two outlets of one owner, two statements, or a statement plus one outlet are not enough.
+- Every claim has a source; every core sentence is tied to a claim (an unsourced sentence is rejected, not softened); quotes name a known source.
+- "How it was covered": 2–3 articles, each from a different outlet.
+- The full picture has all three parts or none; text exists in Latvian and English; locations are valid.
+- Links must be `http(s)`; the frontend also refuses to make anything else clickable.
+- Two rules need fetched article text and come with M3/M4: quotes found verbatim in their source, and no long verbatim overlap with source articles.
+
+### The map and the panels
+- **Pins** cluster up to zoom 7; clicking a cluster zooms in, clicking a pin opens the story. Area stories also get a dashed outline. The open story's pin is ringed, and the map flies to it if it's off screen or inside a cluster.
+- **"In view" list** is filtered in the browser from the map's bounds (it handles the antimeridian and area stories). With 2–3 stories a week, sending all pins at once is cheaper than a request per map move. The API can add a bounding-box filter later if needed.
+- **Addresses:** `/story/<slug>` opens a story and `/corrections` the corrections page. A few lines of History API code replace a router library. Caddy already serves the app for any path.
+- **Panel insets no longer use the map's padding.** With padding set, MapLibre's globe `fitBounds` checked the fit against the padded canvas but picked the zoom from the whole canvas, so Latvia overflowed under the panels. Instead, the insets go into each camera move: `fitBounds` padding for regions, an `offset` for flights. A side effect: a resizing panel can no longer interrupt a flight.
+- **Layout:** the controls stay top left, the news panel sits on the right, and the zoom buttons and the "Reljefs ×N" badge moved to the bottom left. On phones everything stacks below the map, and the page scrolls to a story when its pin is tapped.
+
 ## 2026-11-30: Milestone 1 review
 
 - **Relief: default ×50, slider ×1–×100** (the brief said about ×3, up to ×10). The owner found ×10 not nearly enough and likes seeing mountains and ocean depths stand out. The hillshade grows with the logarithm of the factor and reaches full strength at ×100. The "Reljefs ×N" label stays.

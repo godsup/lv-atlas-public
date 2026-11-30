@@ -11,6 +11,27 @@ import { WATER_IMAGE_ID } from "./waterPattern.ts";
 
 export const LABEL_LAYERS = ["labels-countries", "labels-places"] as const;
 
+/** Story pins and areas: the sources the globe fills from the story list, and their layers. */
+export const STORY_SOURCE = "stories";
+export const STORY_AREA_SOURCE = "story-areas";
+export const STORY_LAYERS = {
+  areaFill: "story-areas-fill",
+  areaLine: "story-areas-line",
+  clusters: "story-clusters",
+  clusterCount: "story-cluster-count",
+  pins: "story-pins",
+  selectedPin: "story-pin-selected",
+} as const;
+/** Above this zoom, pins never cluster. */
+export const STORY_CLUSTER_MAX_ZOOM = 7;
+const PIN_COLOR = "#ffb347";
+const NOTHING_SELECTED = "";
+
+/** A filter matching the selected story's features (nothing, while none is selected). */
+export function selectedFilter(id: string | null): ExpressionSpecification {
+  return ["==", ["get", "id"], id ?? NOTHING_SELECTED];
+}
+
 /** Place names in the UI language, falling back to the Latin-script and then the local name. */
 export function labelField(language: Language): ExpressionSpecification {
   return language === "lv"
@@ -77,6 +98,14 @@ export function buildStyle(input: StyleInput): StyleSpecification {
       terrain: { ...dem, attribution: TERRAIN.attribution },
       hillshade: dem,
       openfreemap: { type: "vector", url: VECTOR_TILES.url },
+      [STORY_SOURCE]: {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+        cluster: true,
+        clusterRadius: 36,
+        clusterMaxZoom: STORY_CLUSTER_MAX_ZOOM,
+      },
+      [STORY_AREA_SOURCE]: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
     },
     layers: [
       imageryLayer(),
@@ -151,6 +180,87 @@ export function buildStyle(input: StyleInput): StyleSpecification {
         },
         paint: HALO,
       },
+      ...storyLayers(),
     ],
   };
+}
+
+/** Story areas (faint, the selected one stronger), pin clusters with counts, and pins. */
+function storyLayers(): LayerSpecification[] {
+  const selected = selectedFilter(null);
+  return [
+    {
+      id: STORY_LAYERS.areaFill,
+      type: "fill",
+      source: STORY_AREA_SOURCE,
+      paint: {
+        "fill-color": PIN_COLOR,
+        "fill-opacity": ["case", selected, 0.22, 0.08],
+      },
+    },
+    {
+      id: STORY_LAYERS.areaLine,
+      type: "line",
+      source: STORY_AREA_SOURCE,
+      paint: {
+        "line-color": PIN_COLOR,
+        "line-width": ["case", selected, 2.5, 1.2],
+        "line-dasharray": [2, 1.5],
+      },
+    },
+    {
+      id: STORY_LAYERS.clusters,
+      type: "circle",
+      source: STORY_SOURCE,
+      filter: ["has", "point_count"],
+      paint: {
+        "circle-color": PIN_COLOR,
+        "circle-opacity": 0.9,
+        "circle-radius": ["step", ["get", "point_count"], 14, 5, 18, 20, 24],
+        "circle-stroke-color": "#1b1206",
+        "circle-stroke-width": 2,
+        "circle-pitch-alignment": "viewport",
+      },
+    },
+    {
+      id: STORY_LAYERS.clusterCount,
+      type: "symbol",
+      source: STORY_SOURCE,
+      filter: ["has", "point_count"],
+      layout: {
+        "text-field": ["get", "point_count_abbreviated"],
+        "text-font": ["Noto Sans Bold"],
+        "text-size": 13,
+        "text-allow-overlap": true,
+        "text-ignore-placement": true,
+      },
+      paint: { "text-color": "#1b1206" },
+    },
+    {
+      id: STORY_LAYERS.pins,
+      type: "circle",
+      source: STORY_SOURCE,
+      filter: ["!", ["has", "point_count"]],
+      paint: {
+        "circle-color": PIN_COLOR,
+        "circle-radius": 8,
+        "circle-stroke-color": "#ffffff",
+        "circle-stroke-width": 2,
+        "circle-pitch-alignment": "viewport",
+      },
+    },
+    {
+      id: STORY_LAYERS.selectedPin,
+      type: "circle",
+      source: STORY_SOURCE,
+      filter: ["all", ["!", ["has", "point_count"]], selected],
+      paint: {
+        "circle-color": "rgba(0, 0, 0, 0)",
+        "circle-radius": 14,
+        "circle-stroke-color": "#ffffff",
+        "circle-stroke-width": 3,
+        "circle-pitch-alignment": "viewport",
+      },
+    },
+  ];
 }

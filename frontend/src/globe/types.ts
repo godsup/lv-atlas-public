@@ -28,6 +28,13 @@ export interface GlobeOptions {
   reducedMotion: boolean;
 }
 
+/** A story on the map: a pin, and an outline when the story is about an area. */
+export interface StoryPin {
+  id: string;
+  position: LngLat;
+  area: { type: "Polygon"; coordinates: LngLat[][] } | null;
+}
+
 /** Screen space (px) covered by the page's own panels, which the camera should avoid. */
 export interface Insets {
   top: number;
@@ -42,14 +49,24 @@ export interface Insets {
  */
 export interface GlobeView {
   showRegion(region: RegionId, options?: { animate?: boolean }): void;
-  /** Keep framed regions clear of the controls panel (left on desktop, bottom on phones). */
+  /** Keep framed regions and flight targets clear of the page's panels over the map. */
   setOverlayInsets(insets: Insets): void;
   showUserLocation(position: LngLat, label: string): void;
   setReliefExaggeration(factor: number): void;
   setWaterAnimation(enabled: boolean): void;
   setLanguage(language: Language, ui: MapUiStrings): void;
-  /** What is visible right now. M2 filters the story list by it. */
+  /** What is visible right now; the story list is filtered by it. */
   getVisibleBounds(): Bounds;
+  /** Replace the story pins (clustered when zoomed out). */
+  setStories(pins: StoryPin[]): void;
+  /** Highlight one story's pin and area, or none. */
+  setSelectedStory(id: string | null): void;
+  /**
+   * Bring a story's pin into sight, close enough that it isn't in a cluster. Does nothing if
+   * the pin is already drawn on its own and clear of the panels.
+   */
+  focusStory(id: string): void;
+  onStoryClick(listener: (id: string) => void): () => void;
   onViewChange(listener: (bounds: Bounds) => void): () => void;
   destroy(): void;
 }

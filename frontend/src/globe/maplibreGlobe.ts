@@ -3,14 +3,40 @@
  * page shell renders before the ~1 MB map library arrives.
  */
 import "maplibre-gl/dist/maplibre-gl.css";
-import { type ErrorEvent, MapLibreMap, Marker, NavigationControl, setWorkerUrl } from "maplibre-gl";
+import {
+  type ErrorEvent,
+  type GeoJSONSource,
+  MapLibreMap,
+  type MapLayerMouseEvent,
+  Marker,
+  NavigationControl,
+  setWorkerUrl,
+} from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
-import { fitPadding, worldZoom } from "./camera.ts";
+import { centerOffset, fitPadding, framePadding, freeSize, worldZoom } from "./camera.ts";
 import { EOX_2016, type ImagerySource, imagerySource } from "./config.ts";
 import { REGIONS } from "./regions.ts";
 import { clampRelief, hillshadeFor } from "./relief.ts";
-import { buildStyle, imageryLayer, LABEL_LAYERS, labelField } from "./style.ts";
-import type { Bounds, CreateGlobeView, GlobeView, Insets, MapUiStrings } from "./types.ts";
+import { areaFeatures, pinFeatures } from "./storyFeatures.ts";
+import {
+  buildStyle,
+  imageryLayer,
+  LABEL_LAYERS,
+  labelField,
+  selectedFilter,
+  STORY_AREA_SOURCE,
+  STORY_CLUSTER_MAX_ZOOM,
+  STORY_LAYERS,
+  STORY_SOURCE,
+} from "./style.ts";
+import type {
+  Bounds,
+  CreateGlobeView,
+  GlobeView,
+  Insets,
+  MapUiStrings,
+  StoryPin,
+} from "./types.ts";
 import { createWaterImage, WATER_IMAGE_ID } from "./waterPattern.ts";
 
 // MapLibre finds its web worker by renaming its own file name, which breaks as soon as a bundler
@@ -79,7 +105,8 @@ export const createMaplibreGlobe: CreateGlobeView = async (container, options) =
     attributionControl: { compact: true },
     locale: maplibreLocale(options.ui),
   });
-  map.addControl(new NavigationControl({ visualizePitch: true }), "top-right");
+  // Bottom left: the news panel takes the right side, the controls panel the top left.
+  map.addControl(new NavigationControl({ visualizePitch: true }), "bottom-left");
 
   // Registered through the resolver (not the styleimagemissing event) so MapLibre has the image
   // before it lays out the first tiles; otherwise early tiles are drawn without the water.
@@ -114,16 +141,11 @@ export const createMaplibreGlobe: CreateGlobeView = async (container, options) =
   water.setEnabled(options.waterAnimation);
 
   let marker: Marker | undefined;
-  let pendingInsets: Insets | undefined;
-  const applyInsets = () => {
-    const next = pendingInsets;
-    pendingInsets = undefined;
-    if (!next) return;
-    const now = map.getPadding();
-    const same = (["top", "right", "bottom", "left"] as const).every((k) => now[k] === next[k]);
-    if (!same) map.setPadding(next);
-  };
-  map.on("moveend", applyInsets);
+  // The panels' insets go into each camera move (fitBounds padding, flight offsets), never into
+  // the map's own padding: with padding set, MapLibre's globe fitBounds checks the fit against
+  // the padded canvas but picks the zoom from the whole one, so regions overflowed under the
+  // panels. Storing them also means a resizing panel never interrupts a flight.
+  let insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
   const duration = (animate = true) => (animate && !options.reducedMotion ? FLIGHT_MS : 0);
   const visibleBounds = (): Bounds => {
     const bounds = map.getBounds();
@@ -133,12 +155,39 @@ export const createMaplibreGlobe: CreateGlobeView = async (container, options) =
     ];
   };
 
+  // Story pins: clusters zoom in when clicked, pins report their story.
+  let pins: StoryPin[] = [];
+  const storyListeners = new Set<(id: string) => void>();
+  const storySource = () => map.getSource<GeoJSONSource>(STORY_SOURCE);
+  map.on("click", STORY_LAYERS.clusters, (event: MapLayerMouseEvent) => {
+    const feature = event.features?.[0];
+    const clusterId = feature?.properties.cluster_id as number | undefined;
+    const source = storySource();
+    if (!feature || clusterId === undefined || !source || feature.geometry.type !== "Point") return;
+    const center = feature.geometry.coordinates as [number, number];
+    void source.getClusterExpansionZoom(clusterId).then((zoom) => {
+      map.easeTo({ center, zoom: zoom + 0.5, duration: duration() });
+    });
+  });
+  map.on("click", STORY_LAYERS.pins, (event: MapLayerMouseEvent) => {
+    const id = event.features?.[0]?.properties.id as string | undefined;
+    if (id) for (const listener of storyListeners) listener(id);
+  });
+  for (const layer of [STORY_LAYERS.clusters, STORY_LAYERS.pins]) {
+    map.on("mouseenter", layer, () => {
+      map.getCanvas().style.cursor = "pointer";
+    });
+    map.on("mouseleave", layer, () => {
+      map.getCanvas().style.cursor = "";
+    });
+  }
+
   const view: GlobeView = {
     showRegion(region, { animate = true } = {}) {
       const target = REGIONS[region];
       if ("bounds" in target) {
         map.fitBounds(target.bounds, {
-          padding: fitPadding(...size()),
+          padding: framePadding(fitPadding(...size()), insets),
           pitch: target.pitch,
           bearing: 0,
           maxZoom: 9,
@@ -147,19 +196,16 @@ export const createMaplibreGlobe: CreateGlobeView = async (container, options) =
       } else {
         map.flyTo({
           center: target.center,
-          zoom: worldZoom(...size()),
+          zoom: worldZoom(...freeSize(...size(), insets)),
+          offset: centerOffset(insets),
           pitch: 0,
           bearing: 0,
           duration: duration(animate),
         });
       }
     },
-    setOverlayInsets(insets) {
-      // Changing the padding is a camera move, which would cancel a flight in progress (e.g.
-      // when a status line makes the panel taller). Skip no-op changes; defer real ones.
-      pendingInsets = insets;
-      if (map.isMoving()) return;
-      applyInsets();
+    setOverlayInsets(next) {
+      insets = next;
     },
     showUserLocation(position, label) {
       marker?.remove();
@@ -169,7 +215,13 @@ export const createMaplibreGlobe: CreateGlobeView = async (container, options) =
       element.setAttribute("role", "img");
       element.setAttribute("aria-label", label);
       marker = new Marker({ element }).setLngLat(position).addTo(map);
-      map.flyTo({ center: position, zoom: 10, pitch: 45, duration: duration() });
+      map.flyTo({
+        center: position,
+        zoom: 10,
+        pitch: 45,
+        offset: centerOffset(insets),
+        duration: duration(),
+      });
     },
     setReliefExaggeration(factor) {
       const value = clampRelief(factor);
@@ -185,6 +237,49 @@ export const createMaplibreGlobe: CreateGlobeView = async (container, options) =
       relabelControls(container, ui);
     },
     getVisibleBounds: visibleBounds,
+    setStories(next) {
+      pins = next;
+      storySource()?.setData(pinFeatures(next));
+      map.getSource<GeoJSONSource>(STORY_AREA_SOURCE)?.setData(areaFeatures(next));
+    },
+    setSelectedStory(id) {
+      const selected = selectedFilter(id);
+      map.setFilter(STORY_LAYERS.selectedPin, ["all", ["!", ["has", "point_count"]], selected]);
+      map.setPaintProperty(STORY_LAYERS.areaFill, "fill-opacity", ["case", selected, 0.22, 0.08]);
+      map.setPaintProperty(STORY_LAYERS.areaLine, "line-width", ["case", selected, 2.5, 1.2]);
+    },
+    focusStory(id) {
+      const pin = pins.find((candidate) => candidate.id === id);
+      if (!pin) return;
+      // Already in sight: drawn as its own pin (not in a cluster), and not under a panel.
+      const drawn = map.queryRenderedFeatures({
+        layers: [STORY_LAYERS.pins],
+        filter: ["==", ["get", "id"], id],
+      });
+      const [width, height] = size();
+      const at = map.project(pin.position);
+      if (
+        drawn.length > 0 &&
+        at.x >= insets.left &&
+        at.x <= width - insets.right &&
+        at.y >= insets.top &&
+        at.y <= height - insets.bottom
+      ) {
+        return;
+      }
+      map.flyTo({
+        center: pin.position,
+        zoom: Math.max(map.getZoom(), STORY_CLUSTER_MAX_ZOOM + 1),
+        offset: centerOffset(insets),
+        duration: duration(),
+      });
+    },
+    onStoryClick(listener) {
+      storyListeners.add(listener);
+      return () => {
+        storyListeners.delete(listener);
+      };
+    },
     onViewChange(listener) {
       const handler = () => listener(visibleBounds());
       map.on("moveend", handler);
@@ -193,6 +288,7 @@ export const createMaplibreGlobe: CreateGlobeView = async (container, options) =
       };
     },
     destroy() {
+      storyListeners.clear();
       water.setEnabled(false);
       marker?.remove();
       map.remove();

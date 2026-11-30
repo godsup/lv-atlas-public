@@ -1,11 +1,20 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App.tsx";
 import type { Health } from "./api/health.ts";
+import type { Bounds } from "./globe/types.ts";
 import i18n from "./i18n.ts";
 import en from "./locales/en.json";
 import lv from "./locales/lv.json";
+import {
+  corrections,
+  healthy,
+  rigaDetail,
+  rigaStory,
+  tallinnDetail,
+  tallinnStory,
+} from "./test/fixtures.ts";
 
 // The real globe needs WebGL, which jsdom lacks: the tests drive a stand-in GlobeView.
 const mocks = vi.hoisted(() => ({
@@ -19,6 +28,10 @@ const mocks = vi.hoisted(() => ({
     setLanguage: vi.fn(),
     getVisibleBounds: vi.fn(),
     onViewChange: vi.fn(),
+    setStories: vi.fn(),
+    setSelectedStory: vi.fn(),
+    focusStory: vi.fn(),
+    onStoryClick: vi.fn(),
     destroy: vi.fn(),
   },
 }));
@@ -27,19 +40,37 @@ const createGlobe = vi.hoisted(() => vi.fn(async () => mocks.view));
 vi.mock("./globe/capabilities.ts", () => ({ detectCapabilities: () => mocks.capabilities }));
 vi.mock("./globe/maplibreGlobe.ts", () => ({ createMaplibreGlobe: createGlobe }));
 
-const healthy: Health = {
-  status: "ok",
-  version: "0.1.0",
-  database: "ok",
-  postgis_version: "3.7.0",
-  worker: { alive: true, last_seen: "2026-11-30T10:00:00Z", seconds_ago: 4.2 },
-};
+/** Latvia and around: Riga is in view, Tallinn isn't. */
+const LATVIA_VIEW: Bounds = [
+  [20.9, 55.6],
+  [28.3, 58.1],
+];
 
-function respondWith(body: Health, status = 200) {
+/** A stand-in API: health as given, plus the story fixtures. */
+function respondWith(health: Health, healthStatus = 200) {
+  const details = { [rigaStory.slug]: rigaDetail, [tallinnStory.slug]: tallinnDetail };
   vi.stubGlobal(
     "fetch",
-    vi.fn(async () => Response.json(body, { status })),
+    vi.fn(async (input: RequestInfo | URL) => {
+      const path = new URL(String(input), "http://localhost").pathname;
+      if (path === "/api/health") return Response.json(health, { status: healthStatus });
+      if (path === "/api/stories") return Response.json([rigaStory, tallinnStory]);
+      if (path === "/api/corrections") return Response.json(corrections);
+      const slug = /^\/api\/stories\/(.+)$/.exec(path)?.[1];
+      const detail = slug ? details[decodeURIComponent(slug)] : undefined;
+      return detail
+        ? Response.json(detail)
+        : Response.json({ detail: "not found" }, { status: 404 });
+    }),
   );
+}
+
+/** What the app registered with the globe, to play the map's side in tests. */
+function globeListener<T>(method: "onViewChange" | "onStoryClick"): (value: T) => void {
+  const calls = mocks.view[method].mock.calls as unknown[][];
+  const listener = calls.at(-1)?.[0] as ((value: T) => void) | undefined;
+  if (!listener) throw new Error(`the app never called ${method}`);
+  return (value) => act(() => listener(value));
 }
 
 async function renderReady() {
@@ -57,7 +88,11 @@ function stubGeolocation(getCurrentPosition: Geolocation["getCurrentPosition"]) 
 
 beforeEach(async () => {
   await i18n.changeLanguage("lv");
+  window.history.pushState(null, "", "/");
   Object.assign(mocks.capabilities, { webgl2: true, lite: false, reducedMotion: false });
+  mocks.view.getVisibleBounds.mockReturnValue(LATVIA_VIEW);
+  mocks.view.onViewChange.mockReturnValue(() => {});
+  mocks.view.onStoryClick.mockReturnValue(() => {});
   respondWith(healthy);
 });
 
@@ -178,6 +213,140 @@ describe("globe page", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent(lv.globe.unsupported);
     expect(createGlobe).not.toHaveBeenCalled();
+  });
+});
+
+describe("stories on the map", () => {
+  it("pins every story and lists the ones in view", async () => {
+    await renderReady();
+
+    expect(await screen.findByText("Rīgas ziņa")).toBeInTheDocument();
+    expect(screen.queryByText("Tallinas ziņa")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Ziņas kartes skatā: 1 no 2" })).toBeInTheDocument();
+    expect(mocks.view.setStories).toHaveBeenLastCalledWith([
+      { id: rigaStory.slug, position: rigaStory.pin, area: null },
+      { id: tallinnStory.slug, position: tallinnStory.pin, area: null },
+    ]);
+    expect(screen.getByText(lv.story.sample)).toBeInTheDocument();
+    expect(screen.getByText(lv.story.correctedTag)).toBeInTheDocument();
+  });
+
+  it("updates the list when the map moves", async () => {
+    await renderReady();
+    await screen.findByText("Rīgas ziņa");
+
+    globeListener<Bounds>("onViewChange")([
+      [22, 58.5],
+      [27, 60],
+    ]);
+
+    expect(screen.getByText("Tallinas ziņa")).toBeInTheDocument();
+    expect(screen.queryByText("Rīgas ziņa")).not.toBeInTheDocument();
+  });
+
+  it("opens a story from the list, with the full picture of its sources", async () => {
+    const user = userEvent.setup();
+    await renderReady();
+
+    await user.click(await screen.findByRole("link", { name: /Rīgas ziņa/ }));
+
+    expect(window.location.pathname).toBe("/story/riga-story");
+    const story = await screen.findByRole("article");
+    expect(await within(story).findByRole("heading", { name: "Rīgas ziņa" })).toBeInTheDocument();
+    expect(mocks.view.setSelectedStory).toHaveBeenLastCalledWith("riga-story");
+    expect(mocks.view.focusStory).toHaveBeenLastCalledWith("riga-story");
+
+    // A made-up sample says so, and doesn't claim the newsroom's label.
+    expect(within(story).getByText(lv.story.sampleNote)).toBeInTheDocument();
+    expect(within(story).queryByText(lv.story.aiLabel)).not.toBeInTheDocument();
+
+    // Confirmed and claimed sentences look different.
+    expect(within(story).getByText("Dome nolēma.", { selector: ".sentence" })).toHaveClass(
+      "claim-confirmed",
+    );
+    expect(within(story).getByText("Vecāki iebilst.", { selector: ".sentence" })).toHaveClass(
+      "claim-claimed",
+    );
+
+    // Quotes stay verbatim; coverage and sources are linked.
+    expect(within(story).getByText("„Mēs to izdarīsim.”")).toBeInTheDocument();
+    expect(within(story).getByText(/Budžeta skatpunkts\./)).toBeInTheDocument();
+    expect(within(story).getByRole("link", { name: "Domes lēmums" })).toHaveAttribute(
+      "href",
+      "https://dome.example.org/lemums",
+    );
+    expect(within(story).getByRole("link", { name: lv.story.seeCorrections })).toHaveAttribute(
+      "href",
+      "/corrections",
+    );
+  });
+
+  it("never turns a non-web address into a link", async () => {
+    window.history.pushState(null, "", "/story/riga-story");
+    await renderReady();
+    const story = await screen.findByRole("article");
+    await within(story).findByRole("heading", { name: "Rīgas ziņa" });
+
+    expect(within(story).getByText("Paziņojums").closest("a")).toBeNull();
+    for (const link of within(story).getAllByRole("link")) {
+      expect(link.getAttribute("href")).not.toMatch(/^javascript:/i);
+    }
+  });
+
+  it("opens a story when its pin is clicked, and goes back to the list", async () => {
+    const user = userEvent.setup();
+    await renderReady();
+    await screen.findByText("Rīgas ziņa");
+
+    globeListener<string>("onStoryClick")("tallinn-story");
+
+    const story = await screen.findByRole("article");
+    expect(
+      await within(story).findByRole("heading", { name: "Tallinas ziņa" }),
+    ).toBeInTheDocument();
+    expect(within(story).getByText(lv.story.aiLabel)).toBeInTheDocument();
+
+    await user.click(within(story).getByRole("link", { name: lv.story.back }));
+    expect(window.location.pathname).toBe("/");
+    expect(mocks.view.setSelectedStory).toHaveBeenLastCalledWith(null);
+  });
+
+  it("shows quote translations only when the UI is in another language", async () => {
+    window.history.pushState(null, "", "/story/riga-story");
+    await renderReady();
+    await screen.findByText("„Mēs to izdarīsim.”");
+    expect(screen.queryByText(/We will do it/)).not.toBeInTheDocument();
+
+    await act(() => i18n.changeLanguage("en"));
+
+    expect(await screen.findByText(`${en.story.translation} We will do it.`)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Riga story" })).toBeInTheDocument();
+  });
+
+  it("says when a story doesn't exist", async () => {
+    window.history.pushState(null, "", "/story/nav-tada");
+    await renderReady();
+
+    expect(await screen.findByText(lv.story.missing)).toBeInTheDocument();
+  });
+});
+
+describe("corrections page", () => {
+  it("lists every correction with its story", async () => {
+    const user = userEvent.setup();
+    await renderReady();
+
+    await user.click(screen.getByRole("link", { name: lv.nav.corrections }));
+
+    expect(window.location.pathname).toBe("/corrections");
+    expect(screen.getByRole("heading", { name: lv.corrections.title })).toBeInTheDocument();
+    const row = (await screen.findByText("Nepareizs datums.")).closest("tr");
+    if (!row) throw new Error("no table row");
+    expect(within(row).getByText("Datums izlabots.")).toBeInTheDocument();
+    expect(within(row).getByRole("link", { name: "Rīgas ziņa" })).toHaveAttribute(
+      "href",
+      "/story/riga-story",
+    );
   });
 });
 

@@ -9,6 +9,9 @@
   --accent: #7fd1ff;
   --ok: #3ddc97;
   --down: #ff6b6b;
+  --pin: #ffb347;
+  --confirmed: #3ddc97;
+  --claimed: #ffd166;
   font-family:
     system-ui,
     -apple-system,
@@ -55,9 +58,15 @@ button:disabled {
   opacity: 0.55;
 }
 
+a {
+  color: var(--accent);
+}
+
 button:focus-visible,
 input:focus-visible,
-summary:focus-visible {
+summary:focus-visible,
+a:focus-visible,
+.sentence:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -90,6 +99,29 @@ button[aria-pressed="true"] {
   margin: 0;
   font-size: 1.2rem;
   letter-spacing: 0.02em;
+}
+
+.brand h1 a {
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-nav {
+  display: flex;
+  gap: 1rem;
+  margin-right: auto;
+  margin-left: 1.5rem;
+}
+
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--text);
+  box-shadow: 0 2px 0 var(--accent);
 }
 
 .tagline {
@@ -138,7 +170,7 @@ button[aria-pressed="true"] {
   top: 1rem;
   left: 1rem;
   z-index: 1;
-  width: min(21rem, calc(100% - 2rem));
+  width: min(18.5rem, calc(100% - 2rem));
 }
 
 .globe-controls {
@@ -207,12 +239,12 @@ button[aria-pressed="true"] {
   display: none;
 }
 
-/* Always visible, so nobody mistakes exaggerated relief for real scale. Top right, beside the
-   zoom buttons, where the map's attribution can never cover it. */
+/* Always visible, so nobody mistakes exaggerated relief for real scale. Bottom left, beside the
+   zoom buttons, where neither the panels nor the map's attribution can cover it. */
 .relief-badge {
   position: absolute;
-  top: 0.75rem;
-  right: 3.4rem;
+  bottom: 0.75rem;
+  left: 3.1rem;
   z-index: 1;
   margin: 0;
   padding: 0.2rem 0.65rem;
@@ -231,6 +263,284 @@ button[aria-pressed="true"] {
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 0 6px rgb(127 209 255 / 35%);
+}
+
+/* ---- News panel: the stories in view, or one story ---- */
+
+.news-panel {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  bottom: 2.6rem; /* clear of the map's attribution button */
+  z-index: 1;
+  width: min(24rem, 30vw);
+  overflow-y: auto;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--panel-glass);
+  backdrop-filter: blur(6px);
+}
+
+.news-panel h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.story-list ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--pin);
+  border-radius: 0.5rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.story-card:hover {
+  border-color: var(--accent);
+  border-left-color: var(--pin);
+}
+
+.story-card-headline {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.story-card-meta {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.story-card-tags:empty {
+  display: none;
+}
+
+.tag {
+  display: inline-block;
+  margin: 0 0.3rem 0 0;
+  padding: 0 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tag-sample {
+  border-color: var(--pin);
+  color: var(--pin);
+}
+
+.tag-corrected,
+.tag-ai {
+  color: var(--muted);
+}
+
+.tag-confirmed {
+  border-color: var(--confirmed);
+  color: var(--confirmed);
+}
+
+.tag-claimed {
+  border-style: dashed;
+  border-color: var(--claimed);
+  color: var(--claimed);
+}
+
+/* ---- One story ---- */
+
+.story {
+  font-size: 0.95rem;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.story h3 {
+  margin: 1.3rem 0 0.4rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.story h4 {
+  margin: 0.7rem 0 0.2rem;
+  font-size: 0.9rem;
+}
+
+.story p {
+  margin: 0.3rem 0;
+}
+
+.sample-banner {
+  padding: 0.5rem 0.7rem;
+  border: 1px dashed var(--pin);
+  border-radius: 0.5rem;
+  color: var(--pin);
+  font-size: 0.85rem;
+}
+
+.story-header h2 {
+  margin: 0.6rem 0 0.3rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.story-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.correction-note {
+  padding: 0.4rem 0.6rem;
+  border-left: 3px solid var(--claimed);
+  background: rgb(255 209 102 / 8%);
+  font-size: 0.85rem;
+}
+
+/* Confirmed: solid underline. Claimed: dashed. The note shows on hover and keyboard focus. */
+.claim-confirmed {
+  text-decoration: underline solid var(--confirmed);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.claim-claimed {
+  text-decoration: underline dashed var(--claimed);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.sentence {
+  cursor: help;
+}
+
+/* Placed against the whole paragraph, so it never runs past the panel's edge. */
+.sentence-tip {
+  position: absolute;
+  top: calc(100% + 0.2rem);
+  right: 0;
+  left: 0;
+  z-index: 3;
+  display: none;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.sentence:hover > .sentence-tip,
+.sentence:focus > .sentence-tip,
+.sentence:focus-within > .sentence-tip {
+  display: block;
+}
+
+.story-core {
+  position: relative;
+  line-height: 1.75;
+}
+
+.claim-legend {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.claims,
+.coverage,
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.claims {
+  padding-left: 0;
+  list-style: none;
+}
+
+.quote {
+  margin: 0.6rem 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--border);
+}
+
+.quote blockquote {
+  margin: 0;
+  font-style: italic;
+}
+
+.quote-translation,
+.quote figcaption {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.picture-part {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--border);
+}
+
+.correction {
+  margin-bottom: 0.6rem;
+}
+
+/* ---- Corrections page ---- */
+
+.page {
+  overflow-y: auto;
+  padding: 1.5rem max(1rem, calc((100% - 60rem) / 2));
+}
+
+.page h2 {
+  margin-top: 0;
+}
+
+.corrections-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.corrections-table th,
+.corrections-table td {
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.corrections-table th {
+  color: var(--muted);
+  font-weight: 600;
 }
 
 /* ---- Status bar with the system status popover ---- */
@@ -313,21 +623,63 @@ button[aria-pressed="true"] {
   font-size: 0.9rem;
 }
 
-/* ---- Phones: the controls sit below the map, so the map's credits never cover them ---- */
+/* ---- Phones: the panels sit below the map, so the map's credits never cover them. Keep the
+   width in step with PHONE_LAYOUT in App.tsx. ---- */
 
 @media (max-width: 640px) {
   .tagline {
     display: none;
   }
 
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+
+  .site-nav {
+    order: 3;
+    width: 100%;
+    gap: 1rem;
+    margin-left: 0;
+  }
+
+  /* The page scrolls: map first, then the controls, then the news. */
   .stage {
-    display: grid;
-    grid-template-rows: 1fr auto;
+    overflow-y: auto;
   }
 
   .globe {
     position: relative;
     inset: auto;
+    height: 58dvh;
+  }
+
+  .news-panel {
+    position: static;
+    width: auto;
+    /* Tall enough that opening a story can always scroll it to the top of the screen. */
+    min-height: 85dvh;
+    margin: 0 0.5rem 0.5rem;
+    overflow: visible;
+  }
+
+  .corrections-table thead {
+    display: none;
+  }
+
+  .corrections-table tr,
+  .corrections-table td {
+    display: block;
+  }
+
+  .corrections-table td {
+    padding: 0.15rem 0;
+    border: 0;
+  }
+
+  .corrections-table tr {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
   }
 
   .controls-overlay {
@@ -336,14 +688,9 @@ button[aria-pressed="true"] {
     padding: 0.5rem;
   }
 
-  .globe-controls {
-    max-height: 38dvh;
-    overflow-y: auto;
-  }
-
   .relief-badge {
     top: 0.5rem;
-    right: auto;
+    bottom: auto;
     left: 0.5rem;
   }
 

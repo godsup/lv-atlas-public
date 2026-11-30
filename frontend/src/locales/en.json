@@ -2,7 +2,7 @@
   "app": {
     "name": "lv-atlas",
     "tagline": "News on a map. Every claim shows its source.",
-    "status": "Milestone M1: the globe. Stories appear on the map in M2."
+    "status": "Milestone M2: stories on the map (made-up samples for now)."
   },
   "language": {
     "label": "Language",
@@ -55,5 +55,68 @@
     "workerSeen": "last heartbeat {{seconds}} s ago",
     "workerNever": "hasn't checked in yet",
     "refresh": "Check again"
+  },
+  "nav": {
+    "label": "Sections",
+    "map": "Map",
+    "corrections": "Corrections"
+  },
+  "stories": {
+    "panel": "News",
+    "title": "News",
+    "inView": "News in the map view: {{shown}} of {{total}}",
+    "loading": "Loading news…",
+    "failed": "The news couldn't be loaded.",
+    "retry": "Try again",
+    "none": "No stories have been published yet.",
+    "noneInView": "No stories in this part of the map. Zoom out or pick another region."
+  },
+  "story": {
+    "back": "← All news",
+    "loading": "Loading the story…",
+    "missing": "This story wasn't found. It may not be published yet.",
+    "failed": "The story couldn't be loaded.",
+    "sample": "Sample",
+    "sampleNote": "A sample story. It shows the story format: every person, institution, party and outlet in it is made up, and its links lead to pages that don't exist.",
+    "correctedTag": "Corrected",
+    "published": "Published",
+    "updated": "Updated",
+    "aiLabel": "AI-assisted, human-reviewed",
+    "correctedNote": "This story has been corrected.",
+    "seeCorrections": "All corrections",
+    "core": "Summary",
+    "confirmed": "Confirmed",
+    "claimed": "Claimed",
+    "confirmedMeans": "backed by a document or at least two independent sources.",
+    "claimedMeans": "said by one source, or by a party with an interest.",
+    "claims": "Claims",
+    "sourcesLabel": "sources:",
+    "quotes": "Who said what",
+    "translation": "Translation:",
+    "picture": "The full picture",
+    "picture_criticism": "What the criticism says",
+    "picture_response": "What the criticised side says",
+    "picture_documents": "What the documents show",
+    "coverage": "How it was covered",
+    "coverageNote": "Our short description of how each outlet framed the story.",
+    "readArticle": "Read the article",
+    "sources": "Sources",
+    "kind_article": "article",
+    "kind_primary_document": "document",
+    "kind_statement": "statement",
+    "corrections": "Corrections"
+  },
+  "corrections": {
+    "title": "Corrections",
+    "intro": "Every mistake we have corrected in published stories: what was wrong and what changed.",
+    "loading": "Loading corrections…",
+    "failed": "The corrections couldn't be loaded.",
+    "none": "No corrections yet.",
+    "date": "Date",
+    "story": "Story",
+    "wrong": "What was wrong:",
+    "changed": "What changed:",
+    "wrongColumn": "What was wrong",
+    "changedColumn": "What changed"
   }
 }

@@ -10,6 +10,7 @@ from fastapi import FastAPI
 
 from app import __version__
 from app.api.health import router as health_router
+from app.api.stories import router as stories_router
 from app.config import Settings, get_settings
 from app.db import create_db_engine
 from app.log import configure_logging
@@ -37,4 +38,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = engine
     app.include_router(health_router, prefix="/api")
+    app.include_router(stories_router, prefix="/api")
     return app

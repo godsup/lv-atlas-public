@@ -17,7 +17,7 @@ Every story shows its sources, who said what, and which claims are confirmed and
 |---|---|---|
 | M0 | Scaffold: repo, Docker, lint/test setup, CI | done (Docker stack checked in CI only) |
 | M1 | Globe | done (Esri imagery once a key is set) |
-| M2 | Stories on the map | not started |
+| M2 | Stories on the map | done (made-up sample stories) |
 | M3 | Ingestion | not started |
 | M4 | Agent newsroom | not started |
 | M5 | Satire | not started |
@@ -72,6 +72,10 @@ uv run uvicorn app.main:create_app --factory --reload
 cd backend
 uv run python -m app.worker
 
+# once, optional: load the made-up sample stories
+cd backend
+uv run python -m app.seed
+
 # terminal 3: frontend (proxies /api to 127.0.0.1:8000)
 cd frontend
 npm install
@@ -92,6 +96,14 @@ Use this when Docker can't run on your machine, for example because hardware vir
    - **Known issue in bundle 3.7.0:** its `bin\libcurl.dll` needs `libbrotlidec.dll` and `libnghttp2-14.dll`, which the bundle doesn't ship, so `CREATE EXTENSION postgis` fails with "module could not be found". Fix it by copying the bundle's `bin\postgisgui\libcurl.dll` over `bin\libcurl.dll`.
 3. **Create the database:** `psql -h 127.0.0.1 -U lv_atlas -d postgres -c "CREATE DATABASE lv_atlas"`.
 4. **Run everything as in light mode.** The migrations enable PostGIS in the database.
+
+## Sample stories
+
+Until the newsroom exists (M4), the map shows four hand-written **sample stories**. Everything in them is made up: people, councils, parties and outlets, with links to `example.com` addresses. Each one is labelled as a sample on the site.
+
+- Load or reload them: `uv run python -m app.seed` (from `backend/`). It refuses to run when `APP_ENV=production`.
+- They live in `backend/src/app/sample_data/stories.json`, in the same format the writer agent will produce. Every story is checked against the hard rules (`app/stories/rules.py`) before it is stored.
+- The public API: `/api/stories` (pins), `/api/stories/<slug>` (one story) and `/api/corrections`. Only published stories are returned.
 
 ## Esri imagery key
 

@@ -1,0 +1,562 @@
+{
+  "outlets": [
+    {
+      "key": "parauga-vestis",
+      "name": "Parauga Vēstis",
+      "url": "https://vestis.example.com/",
+      "owner": "Parauga Mediji SIA",
+      "language": "lv",
+      "leaning_note": {
+        "lv": "Izdomāts izdevums. Parasti piesardzīgs pret pašvaldību tēriņiem.",
+        "en": "A made-up outlet. Usually wary of municipal spending."
+      }
+    },
+    {
+      "key": "zinu-paraugs",
+      "name": "Ziņu Paraugs",
+      "url": "https://zinas.example.org/",
+      "owner": "Piemēra Grupa AS",
+      "language": "lv",
+      "leaning_note": {
+        "lv": "Izdomāts izdevums. Daudz rakstu par izglītību un ģimenēm.",
+        "en": "A made-up outlet. Writes a lot about education and families."
+      }
+    },
+    {
+      "key": "demo-dienas",
+      "name": "Demo Dienas",
+      "url": "https://dienas.example.net/",
+      "owner": "Demonstrācijas Izdevniecība SIA",
+      "language": "lv",
+      "leaning_note": {
+        "lv": "Izdomāts izdevums. Uzsver uzņēmējdarbības skatpunktu.",
+        "en": "A made-up outlet. Leans towards the business point of view."
+      }
+    },
+    {
+      "key": "piemera-portals",
+      "name": "Piemēra Portāls",
+      "url": "https://portals.example.com/",
+      "owner": "Piemēra Grupa AS",
+      "language": "ru",
+      "leaning_note": {
+        "lv": "Izdomāts krievvalodīgs portāls. Tam pašam īpašniekam kā \"Ziņu Paraugs\".",
+        "en": "A made-up Russian-language portal. Same owner as \"Ziņu Paraugs\"."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "key": "skolas-lemums",
+      "url": "https://dome.example.org/lemumi/2026-11-12-skolu-tikls",
+      "title": "Piemēra novada domes lēmums Nr. 41 \"Par skolu tīkla pārkārtošanu\"",
+      "kind": "primary_document",
+      "publisher": "Piemēra novada dome",
+      "published_on": "2026-11-12"
+    },
+    {
+      "key": "skolas-vecaki",
+      "url": "https://vecaki.example.org/pazinojums-skolas",
+      "title": "Vecāku biedrības \"Mūsu Paraugskola\" paziņojums",
+      "kind": "statement",
+      "publisher": "Biedrība \"Mūsu Paraugskola\"",
+      "published_on": "2026-11-14"
+    },
+    {
+      "key": "skolas-vestis",
+      "url": "https://vestis.example.com/2026/11/skolu-apvienosana",
+      "title": "Dome apvieno divas lauku skolas",
+      "kind": "article",
+      "outlet": "parauga-vestis",
+      "published_on": "2026-11-13"
+    },
+    {
+      "key": "skolas-zinas",
+      "url": "https://zinas.example.org/izglitiba/skolas-slegsana",
+      "title": "Vecāki: bērniem būs jābrauc 30 kilometri",
+      "kind": "article",
+      "outlet": "zinu-paraugs",
+      "published_on": "2026-11-14"
+    },
+    {
+      "key": "skolas-dienas",
+      "url": "https://dienas.example.net/regioni/skolu-izmaksas",
+      "title": "Novads ietaupīs uz skolu ēku uzturēšanu",
+      "kind": "article",
+      "outlet": "demo-dienas",
+      "published_on": "2026-11-15"
+    },
+    {
+      "key": "skolas-atbilde",
+      "url": "https://dome.example.org/zinas/atbilde-vecakiem",
+      "title": "Domes priekšsēdētāja atbilde vecāku biedrībai",
+      "kind": "statement",
+      "publisher": "Piemēra novada dome",
+      "published_on": "2026-11-16"
+    },
+    {
+      "key": "kapas-vestis",
+      "url": "https://vestis.example.com/2026/11/kapu-stiprinasana",
+      "title": "Piekrastes novads pārdala naudu kāpām",
+      "kind": "article",
+      "outlet": "parauga-vestis",
+      "published_on": "2026-11-20"
+    },
+    {
+      "key": "kapas-dienas",
+      "url": "https://dienas.example.net/regioni/krasta-erozija",
+      "title": "Erozija liek mainīt budžetu",
+      "kind": "article",
+      "outlet": "demo-dienas",
+      "published_on": "2026-11-21"
+    },
+    {
+      "key": "kapas-portals",
+      "url": "https://portals.example.com/news/beregovaya-eroziya",
+      "title": "Береговая эрозия: самоуправление меняет бюджет",
+      "kind": "article",
+      "outlet": "piemera-portals",
+      "published_on": "2026-11-21"
+    },
+    {
+      "key": "partija-registrs",
+      "url": "https://registrs.example.org/partijas/piemera-kustiba",
+      "title": "Reģistra ieraksts: partija \"Piemēra Kustība\"",
+      "kind": "primary_document",
+      "publisher": "Piemēra uzņēmumu reģistrs",
+      "published_on": "2026-11-24"
+    },
+    {
+      "key": "partija-pazinojums",
+      "url": "https://kustiba.example.com/pazinojums",
+      "title": "\"Piemēra Kustības\" paziņojums presei",
+      "kind": "statement",
+      "publisher": "Partija \"Piemēra Kustība\"",
+      "published_on": "2026-11-24"
+    },
+    {
+      "key": "partija-zinas",
+      "url": "https://zinas.example.org/politika/jauna-partija",
+      "title": "Reģistrēta jauna partija",
+      "kind": "article",
+      "outlet": "zinu-paraugs",
+      "published_on": "2026-11-25"
+    },
+    {
+      "key": "partija-dienas",
+      "url": "https://dienas.example.net/politika/piemera-kustiba",
+      "title": "Jaunā partija sola zemākus nodokļus",
+      "kind": "article",
+      "outlet": "demo-dienas",
+      "published_on": "2026-11-25"
+    },
+    {
+      "key": "tilts-protokols",
+      "url": "https://komisija.example.org/protokoli/2026-11-26",
+      "title": "Piemēra komisijas sēdes protokols, 26.11.2026.",
+      "kind": "primary_document",
+      "publisher": "Piemēra parlamenta komisija",
+      "published_on": "2026-11-26"
+    },
+    {
+      "key": "tilts-ministrija",
+      "url": "https://ministrija.example.org/zinas/tilta-remonts",
+      "title": "Piemēra ministrijas paziņojums par tilta remontu",
+      "kind": "statement",
+      "publisher": "Piemēra satiksmes ministrija",
+      "published_on": "2026-11-26"
+    },
+    {
+      "key": "tilts-vestis",
+      "url": "https://vestis.example.com/2026/11/tilts-latgale",
+      "title": "Tilta remonts atkal atlikts?",
+      "kind": "article",
+      "outlet": "parauga-vestis",
+      "published_on": "2026-11-27"
+    },
+    {
+      "key": "tilts-portals",
+      "url": "https://portals.example.com/news/most-remont",
+      "title": "Ремонт моста: комиссия просит больше денег",
+      "kind": "article",
+      "outlet": "piemera-portals",
+      "published_on": "2026-11-27"
+    }
+  ],
+  "stories": [
+    {
+      "slug": "paraugs-skolu-apvienosana",
+      "is_sample": true,
+      "status": "published",
+      "published_at": "2026-11-17T09:00:00+02:00",
+      "updated_at": "2026-11-18T14:30:00+02:00",
+      "headline": {
+        "lv": "Paraugs: novada dome apvieno divas lauku skolas, vecāki iebilst",
+        "en": "Sample: a municipal council merges two rural schools, and parents object"
+      },
+      "place_name": { "lv": "Piemēra novads, Vidzeme", "en": "Piemēra municipality, Vidzeme" },
+      "location": { "type": "Point", "coordinates": [25.27, 57.31] },
+      "sentences": [
+        {
+          "text": {
+            "lv": "Piemēra novada dome 12. novembrī nolēma no nākamā mācību gada apvienot Lejas un Kalna pamatskolu.",
+            "en": "On 12 November the Piemēra municipal council decided to merge the Lejas and Kalna primary schools from the next school year."
+          },
+          "claims": ["lemums"]
+        },
+        {
+          "text": {
+            "lv": "Dome rēķina, ka viena ēka ļaus ietaupīt ap 180 000 eiro gadā.",
+            "en": "The council estimates that keeping one building will save about €180,000 a year."
+          },
+          "claims": ["ietaupijums"]
+        },
+        {
+          "text": {
+            "lv": "Vecāku biedrība apgalvo, ka daļai bērnu ceļš uz skolu pieaugs līdz 30 kilometriem.",
+            "en": "A parents' association says that for some children the journey to school will grow to 30 kilometres."
+          },
+          "claims": ["cels"]
+        },
+        {
+          "text": {
+            "lv": "Dome sola skolēnu autobusu no abiem pagastiem.",
+            "en": "The council promises a school bus from both parishes."
+          },
+          "claims": ["autobuss"]
+        }
+      ],
+      "claims": [
+        {
+          "key": "lemums",
+          "text": {
+            "lv": "Dome 12. novembrī nobalsoja par Lejas un Kalna pamatskolas apvienošanu.",
+            "en": "On 12 November the council voted to merge the Lejas and Kalna primary schools."
+          },
+          "status": "confirmed",
+          "sources": ["skolas-lemums", "skolas-vestis"]
+        },
+        {
+          "key": "ietaupijums",
+          "text": {
+            "lv": "Apvienošana ietaupīs ap 180 000 eiro gadā.",
+            "en": "The merger will save about €180,000 a year."
+          },
+          "status": "confirmed",
+          "sources": ["skolas-lemums"]
+        },
+        {
+          "key": "cels",
+          "text": {
+            "lv": "Daļai bērnu ceļš uz skolu būs līdz 30 km.",
+            "en": "Some children will travel up to 30 km to school."
+          },
+          "status": "claimed",
+          "sources": ["skolas-vecaki"]
+        },
+        {
+          "key": "autobuss",
+          "text": {
+            "lv": "Dome nodrošinās skolēnu autobusu no abiem pagastiem.",
+            "en": "The council will provide a school bus from both parishes."
+          },
+          "status": "claimed",
+          "sources": ["skolas-atbilde"]
+        }
+      ],
+      "quotes": [
+        {
+          "speaker": "Jānis Paraugs",
+          "speaker_role": { "lv": "domes priekšsēdētājs (izdomāta persona)", "en": "council chair (a made-up person)" },
+          "text": "Mēs negribam slēgt skolu, mēs gribam saglabāt vienu stipru skolu.",
+          "language": "lv",
+          "translation": { "en": "We don't want to close a school, we want to keep one strong school." },
+          "source": "skolas-atbilde"
+        },
+        {
+          "speaker": "Līga Piemēre",
+          "speaker_role": { "lv": "vecāku biedrības vadītāja (izdomāta persona)", "en": "head of the parents' association (a made-up person)" },
+          "text": "Neviens mums nejautāja, kā bērni tiks uz skolu ziemā.",
+          "language": "lv",
+          "translation": { "en": "Nobody asked us how the children will get to school in winter." },
+          "source": "skolas-vecaki"
+        }
+      ],
+      "picture": [
+        {
+          "kind": "criticism",
+          "text": {
+            "lv": "Vecāki pārmet domei, ka lēmums pieņemts bez sabiedriskās apspriešanas un nav izvērtēts bērnu ceļš uz skolu.",
+            "en": "Parents accuse the council of deciding without a public consultation and without assessing the children's journey to school."
+          },
+          "sources": ["skolas-vecaki"]
+        },
+        {
+          "kind": "response",
+          "text": {
+            "lv": "Domes priekšsēdētājs atbild, ka apspriešana nav bijusi obligāta un ka autobuss tiks nodrošināts.",
+            "en": "The council chair replies that a consultation wasn't required and that a bus will be provided."
+          },
+          "sources": ["skolas-atbilde"]
+        },
+        {
+          "kind": "documents",
+          "text": {
+            "lv": "Lēmumā ir aprēķināts ietaupījums, bet nav minēts skolēnu pārvadājumu plāns.",
+            "en": "The decision calculates the savings but doesn't mention a plan for transporting pupils."
+          },
+          "sources": ["skolas-lemums"]
+        }
+      ],
+      "coverage": [
+        {
+          "source": "skolas-vestis",
+          "framing": {
+            "lv": "Raksta par lēmumu kā par budžeta jautājumu un citē domes aprēķinus.",
+            "en": "Treats the decision as a budget matter and quotes the council's figures."
+          }
+        },
+        {
+          "source": "skolas-zinas",
+          "framing": {
+            "lv": "Stāsta no vecāku skatpunkta un uzsver garo ceļu uz skolu.",
+            "en": "Tells it from the parents' side and stresses the long journey to school."
+          }
+        },
+        {
+          "source": "skolas-dienas",
+          "framing": {
+            "lv": "Salīdzina ēku uzturēšanas izmaksas ar citiem novadiem.",
+            "en": "Compares the cost of running the buildings with other municipalities."
+          }
+        }
+      ],
+      "corrections": [
+        {
+          "corrected_at": "2026-11-18T14:30:00+02:00",
+          "what_was_wrong": {
+            "lv": "Sākotnēji rakstījām, ka dome lēmumu pieņēma 13. novembrī.",
+            "en": "We first wrote that the council decided on 13 November."
+          },
+          "what_changed": {
+            "lv": "Lēmums pieņemts 12. novembrī, kā redzams domes lēmumā. Datums izlabots.",
+            "en": "The decision was made on 12 November, as the council's decision shows. The date is fixed."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "paraugs-kapu-stiprinasana",
+      "is_sample": true,
+      "status": "published",
+      "published_at": "2026-11-22T11:00:00+02:00",
+      "headline": {
+        "lv": "Paraugs: piekrastes pašvaldība pārdala budžetu kāpu stiprināšanai",
+        "en": "Sample: a coastal municipality moves budget money to shoring up dunes"
+      },
+      "place_name": { "lv": "Kurzemes piekraste", "en": "Kurzeme coast" },
+      "location": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [21.0, 56.55],
+            [21.25, 56.55],
+            [21.3, 57.05],
+            [21.08, 57.05],
+            [21.0, 56.55]
+          ]
+        ]
+      },
+      "sentences": [
+        {
+          "text": {
+            "lv": "Izdomātā Piekrastes novada dome pārcēla 250 000 eiro no ceļu remontiem uz kāpu stiprināšanu.",
+            "en": "The made-up Piekraste municipal council moved €250,000 from road repairs to shoring up the dunes."
+          },
+          "claims": ["parcelums"]
+        },
+        {
+          "text": {
+            "lv": "Iemesls ir rudens vētrās izskalotā krasta daļa.",
+            "en": "The reason is a stretch of coast washed away in the autumn storms."
+          },
+          "claims": ["vetras"]
+        }
+      ],
+      "claims": [
+        {
+          "key": "parcelums",
+          "text": {
+            "lv": "No ceļu remontiem uz kāpu stiprināšanu pārcelti 250 000 eiro.",
+            "en": "€250,000 was moved from road repairs to dune protection."
+          },
+          "status": "confirmed",
+          "sources": ["kapas-vestis", "kapas-dienas"]
+        },
+        {
+          "key": "vetras",
+          "text": {
+            "lv": "Rudens vētras izskaloja daļu krasta.",
+            "en": "The autumn storms washed away part of the coast."
+          },
+          "status": "claimed",
+          "sources": ["kapas-dienas", "kapas-portals"]
+        }
+      ],
+      "coverage": [
+        {
+          "source": "kapas-vestis",
+          "framing": {
+            "lv": "Pievērš uzmanību tam, kuri ceļi paliks neremontēti.",
+            "en": "Focuses on which roads will now go unrepaired."
+          }
+        },
+        {
+          "source": "kapas-portals",
+          "framing": {
+            "lv": "Raksta par eroziju kā klimata pārmaiņu sekām.",
+            "en": "Presents the erosion as a consequence of climate change."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "paraugs-jauna-partija",
+      "is_sample": true,
+      "status": "published",
+      "published_at": "2026-11-25T16:00:00+02:00",
+      "headline": {
+        "lv": "Paraugs: reģistrēta jauna partija \"Piemēra Kustība\"",
+        "en": "Sample: a new party, \"Piemēra Kustība\", is registered"
+      },
+      "place_name": { "lv": "Rīga", "en": "Riga" },
+      "location": { "type": "Point", "coordinates": [24.1052, 56.9496] },
+      "sentences": [
+        {
+          "text": {
+            "lv": "Izdomātā partija \"Piemēra Kustība\" 24. novembrī ierakstīta partiju reģistrā.",
+            "en": "The made-up party \"Piemēra Kustība\" was entered in the register of parties on 24 November."
+          },
+          "claims": ["registrets"]
+        },
+        {
+          "text": {
+            "lv": "Partija saka, ka tai ir vairāk nekā 600 biedru.",
+            "en": "The party says it has more than 600 members."
+          },
+          "claims": ["biedri"]
+        }
+      ],
+      "claims": [
+        {
+          "key": "registrets",
+          "text": {
+            "lv": "Partija reģistrēta 24. novembrī.",
+            "en": "The party was registered on 24 November."
+          },
+          "status": "confirmed",
+          "sources": ["partija-registrs"]
+        },
+        {
+          "key": "biedri",
+          "text": {
+            "lv": "Partijai ir vairāk nekā 600 biedru.",
+            "en": "The party has more than 600 members."
+          },
+          "status": "claimed",
+          "sources": ["partija-pazinojums", "partija-zinas"]
+        }
+      ],
+      "quotes": [
+        {
+          "speaker": "Marta Demonstrē",
+          "speaker_role": { "lv": "partijas valdes priekšsēdētāja (izdomāta persona)", "en": "party board chair (a made-up person)" },
+          "text": "Mēs startēsim nākamajās pašvaldību vēlēšanās.",
+          "language": "lv",
+          "translation": { "en": "We will run in the next municipal elections." },
+          "source": "partija-pazinojums"
+        }
+      ],
+      "coverage": [
+        {
+          "source": "partija-zinas",
+          "framing": {
+            "lv": "Īsa ziņa par reģistrāciju ar partijas paziņojuma citātiem.",
+            "en": "A short report on the registration, quoting the party's statement."
+          }
+        },
+        {
+          "source": "partija-dienas",
+          "framing": {
+            "lv": "Pievēršas partijas nodokļu solījumiem.",
+            "en": "Concentrates on the party's tax promises."
+          }
+        }
+      ]
+    },
+    {
+      "slug": "paraugs-tilta-remonts",
+      "is_sample": true,
+      "status": "published",
+      "published_at": "2026-11-28T10:00:00+02:00",
+      "headline": {
+        "lv": "Paraugs: komisija prasa vairāk naudas tilta remontam Latgalē",
+        "en": "Sample: a committee asks for more money to repair a bridge in Latgale"
+      },
+      "place_name": { "lv": "Daugavpils apkārtne", "en": "Near Daugavpils" },
+      "location": { "type": "Point", "coordinates": [26.53, 55.87] },
+      "sentences": [
+        {
+          "text": {
+            "lv": "Izdomātā Piemēra komisija 26. novembrī lūdza valdību piešķirt 2 miljonus eiro tilta remontam.",
+            "en": "On 26 November the made-up Piemēra committee asked the government for €2 million to repair a bridge."
+          },
+          "claims": ["lugums"]
+        },
+        {
+          "text": {
+            "lv": "Ministrija saka, ka remonts sāksies 2027. gada pavasarī.",
+            "en": "The ministry says the repairs will start in spring 2027."
+          },
+          "claims": ["sakums"]
+        }
+      ],
+      "claims": [
+        {
+          "key": "lugums",
+          "text": {
+            "lv": "Komisija lūdz 2 miljonus eiro tilta remontam.",
+            "en": "The committee is asking for €2 million for the bridge repair."
+          },
+          "status": "confirmed",
+          "sources": ["tilts-protokols", "tilts-vestis"]
+        },
+        {
+          "key": "sakums",
+          "text": {
+            "lv": "Remonts sāksies 2027. gada pavasarī.",
+            "en": "The repairs will start in spring 2027."
+          },
+          "status": "claimed",
+          "sources": ["tilts-ministrija"]
+        }
+      ],
+      "coverage": [
+        {
+          "source": "tilts-vestis",
+          "framing": {
+            "lv": "Atgādina, ka remonts jau divreiz atlikts.",
+            "en": "Recalls that the repair has already been postponed twice."
+          }
+        },
+        {
+          "source": "tilts-portals",
+          "framing": {
+            "lv": "Citē vietējos iedzīvotājus par apbraucamo ceļu.",
+            "en": "Quotes local residents about the detour."
+          }
+        }
+      ]
+    }
+  ]
+}
