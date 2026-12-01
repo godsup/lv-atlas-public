@@ -19,7 +19,7 @@ Every story shows its sources, who said what, and which claims are confirmed and
 | M1 | Globe | done (Esri imagery once a key is set) |
 | M2 | Stories on the map | done (made-up sample stories) |
 | M3 | Ingestion | done (15 feeds; owners to be filled in) |
-| M4 | Agent newsroom | not started |
+| M4 | Agent newsroom | done (idle until an API key is set) |
 | M5 | Satire | not started |
 | M6 | Weather layers | not started |
 | M7 | Polish | not started |
@@ -122,6 +122,38 @@ uv run python -m app.ingest clusters   # recent news covered by two or more outl
 - The fetcher follows robots.txt, waits between requests to one site, and marks items from sites that shut out AI crawlers. See docs/decisions.md, "Milestone 3, ingestion".
 - Outlet owners start empty on purpose. Fill them in before relying on "two independent sources".
 - Settings: `INGEST_ENABLED`, `INGEST_INTERVAL_MINUTES`, `INGEST_KEEP_DAYS`, `INGEST_USER_AGENT` (see `.env.example`).
+
+## Agent newsroom and review queue
+
+Four agents turn feed clusters (or a link or text you submit) into story drafts. Nothing is published until you accept it at **/admin**.
+
+1. **Scout** (Claude Haiku 5.5, every 6 hours): picks the clusters worth a story for the politics beat.
+2. **Extractor** (Haiku): reads the fetched articles and writes a fact sheet, with quotes copied verbatim.
+3. **Writer** (Claude Opus 5.5): writes the story in Latvian and English from the fact sheet only. It never sees the articles.
+4. **Fact-checker** (Opus): lists sentences the facts don't support. Code removes them.
+
+After every step, plain code checks the hard rules: verbatim quotes, "confirmed" claims, sources, copying and coverage links. A story that fails can't be accepted.
+
+**To switch it on:**
+
+1. Add `ANTHROPIC_API_KEY` to `.env`. The daily budget (`LLM_DAILY_BUDGET_USD`, default $2) is a hard stop.
+2. Make an admin password hash from `backend/`, and put the printed line into `.env`:
+
+   ```
+   uv run python -m app.admin password
+   ```
+
+3. Restart the API and the worker.
+4. Fill in outlet owners at /admin/sources. Until you do, no claim can be "confirmed" by two outlets.
+
+The admin area has:
+
+- the review queue, with a preview exactly as published, the check results and every agent's input, output and cost;
+- manual submission;
+- the map pin editor;
+- the source manager, including the primary-document allowlist;
+- the corrections editor;
+- a dashboard with spend, accept rate and decline reasons.
 
 ## Esri imagery key
 

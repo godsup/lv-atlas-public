@@ -6,6 +6,7 @@ language they were said in, with an optional translation alongside.
 """
 
 from datetime import date, datetime
+from typing import Any
 
 from geoalchemy2 import Geometry, WKBElement
 from sqlalchemy import (
@@ -17,6 +18,7 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     MetaData,
+    Numeric,
     String,
     Table,
     Text,
@@ -345,3 +347,171 @@ class FeedItem(Base):
     feed: Mapped[Feed] = relationship()
     outlet: Mapped[Outlet] = relationship()
     cluster: Mapped[ItemCluster | None] = relationship(back_populates="items")
+
+
+# --- Newsroom (M4) ------------------------------------------------------------------------
+
+CANDIDATE_STATUSES = (
+    "extracting",  # waiting for the extractor (fetch the sources, pull out facts and quotes)
+    "writing",  # waiting for the writer
+    "checking",  # waiting for the fact-checker and the validators
+    "review",  # waiting for a human
+    "published",
+    "declined",
+    "failed",  # an agent step failed for good; the error says why
+)
+CANDIDATE_ORIGINS = ("scout", "manual")
+REVIEW_DECISIONS = ("accept", "decline", "send_back")
+
+
+class Candidate(Base):
+    """A possible story, from the scout or a manual submission, on its way to the review queue.
+
+    The worker advances `status` one step at a time. Each step's agent input and output is in
+    agent_runs, and each human decision (with its reason) in reviews.
+    """
+
+    __tablename__ = "candidates"
+    __table_args__ = (
+        CheckConstraint(_one_of("status", CANDIDATE_STATUSES), name="status"),
+        CheckConstraint(_one_of("origin", CANDIDATE_ORIGINS), name="origin"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    origin: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20), index=True)
+    beat: Mapped[str] = mapped_column(String(40), server_default="politics")
+    cluster_id: Mapped[int | None] = mapped_column(
+        ForeignKey("item_clusters.id", ondelete="SET NULL"), unique=True
+    )
+    pitch: Mapped[str] = mapped_column(Text, server_default="")
+    score: Mapped[int | None] = mapped_column(Integer)
+    # Manual submissions: the address and/or pasted text, and why it's interesting.
+    submitted_url: Mapped[str | None] = mapped_column(String(2000))
+    submitted_text: Mapped[str | None] = mapped_column(Text)
+    note: Mapped[str] = mapped_column(Text, server_default="")
+    # The extractor's fact sheet, the writer's draft and the latest check results (JSON).
+    facts: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    draft: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    checks: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    # The admin's pin, overriding the proposal: [longitude, latitude] and a place name.
+    pin: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    revisions: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    # Failed tries at the current step; after a few the candidate is marked failed.
+    attempts: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    error: Mapped[str | None] = mapped_column(Text)
+    story_id: Mapped[int | None] = mapped_column(ForeignKey("stories.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    sources: Mapped[list[SourceText]] = relationship(
+        secondary="candidate_sources", order_by="SourceText.id"
+    )
+
+
+SOURCE_TEXT_STATUSES = ("ok", "thin", "robots", "tdm", "http_error", "error")
+SOURCE_TEXT_KINDS = ("page", "primary_document", "submitted")
+
+
+class SourceText(Base):
+    """The text of a fetched page (or a pasted text), kept privately for checking stories.
+
+    Quotes must appear verbatim here, and published text must not copy it. Never served
+    publicly; deleted with the candidates that use it.
+    """
+
+    __tablename__ = "source_texts"
+    __table_args__ = (
+        CheckConstraint(_one_of("status", SOURCE_TEXT_STATUSES), name="status"),
+        CheckConstraint(_one_of("kind", SOURCE_TEXT_KINDS), name="kind"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # Pasted text without an address gets "submitted:<n>", which can't back a published claim.
+    url: Mapped[str] = mapped_column(String(2000), unique=True)
+    outlet_id: Mapped[int | None] = mapped_column(ForeignKey("outlets.id"))
+    title: Mapped[str] = mapped_column(String(500), server_default="")
+    status: Mapped[str] = mapped_column(String(20))
+    kind: Mapped[str] = mapped_column(String(20), server_default="page")
+    # The site shuts out AI crawlers: the text is kept for checking our story against it
+    # (quotes, copying), but never sent to a model.
+    ai_opt_out: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Declared last: inside the class body, the name `text` would hide sqlalchemy.text.
+    text: Mapped[str] = mapped_column(Text, server_default="")
+
+    outlet: Mapped[Outlet | None] = relationship()
+
+
+candidate_sources = Table(
+    "candidate_sources",
+    Base.metadata,
+    Column("candidate_id", ForeignKey("candidates.id", ondelete="CASCADE"), primary_key=True),
+    Column("source_text_id", ForeignKey("source_texts.id", ondelete="CASCADE"), primary_key=True),
+)
+
+AGENT_ROLES = ("scout", "extractor", "writer", "factchecker", "validators")
+
+
+class AgentRun(Base):
+    """One agent step: what went in, what came out, the model and what it cost."""
+
+    __tablename__ = "agent_runs"
+    __table_args__ = (CheckConstraint(_one_of("role", AGENT_ROLES), name="role"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    candidate_id: Mapped[int | None] = mapped_column(
+        ForeignKey("candidates.id", ondelete="CASCADE"), index=True
+    )
+    role: Mapped[str] = mapped_column(String(20))
+    model: Mapped[str | None] = mapped_column(String(80))
+    input: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    output: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    input_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    output_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    cost_usd: Mapped[float] = mapped_column(
+        Numeric(10, 6, asdecimal=False), server_default=text("0")
+    )
+    error: Mapped[str | None] = mapped_column(Text)
+    request_id: Mapped[str | None] = mapped_column(String(100))
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Review(Base):
+    """A human decision on a candidate. The reason is required, always."""
+
+    __tablename__ = "reviews"
+    __table_args__ = (
+        CheckConstraint(_one_of("decision", REVIEW_DECISIONS), name="decision"),
+        CheckConstraint("length(trim(reason)) > 0", name="reason"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    candidate_id: Mapped[int] = mapped_column(
+        ForeignKey("candidates.id", ondelete="CASCADE"), index=True
+    )
+    decision: Mapped[str] = mapped_column(String(20))
+    reason: Mapped[str] = mapped_column(Text)
+    reviewer: Mapped[str] = mapped_column(String(100))
+    decided_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class PrimaryDomain(Base):
+    """Official sites whose pages count as primary documents (admin-editable allowlist)."""
+
+    __tablename__ = "primary_domains"
+
+    domain: Mapped[str] = mapped_column(String(200), primary_key=True)
+    note: Mapped[str] = mapped_column(String(200), server_default="")
+
+
+class AdminSession(Base):
+    """A signed-in admin. Only a hash of the cookie's token is stored."""
+
+    __tablename__ = "admin_sessions"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    username: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)

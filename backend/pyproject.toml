@@ -5,6 +5,7 @@ description = "Public API, admin API and background worker for lv-atlas"
 requires-python = ">=3.14"
 dependencies = [
     "alembic>=1.20.1",
+    "anthropic>=2.16.0",
     "apscheduler>=3.11.3,<4",
     "fastapi>=0.163.2",
     "feedparser>=6.0.14",

@@ -58,7 +58,8 @@ def save_bundle(session: Session, bundle: Bundle) -> list[Story]:
         outlet = session.scalar(select(Outlet).where(Outlet.name == outlet_draft.name)) or Outlet()
         outlet.name = outlet_draft.name
         outlet.url = str(outlet_draft.url)
-        outlet.owner = outlet_draft.owner
+        if outlet_draft.owner is not None:  # never wipe an owner the admin verified
+            outlet.owner = outlet_draft.owner
         outlet.language = outlet_draft.language
         outlet.leaning_note = outlet_draft.leaning_note
         session.add(outlet)

@@ -103,6 +103,9 @@ jobs:
           # Story and corrections addresses are the single-page app, not 404s.
           curl --silent --fail http://127.0.0.1:8080/story/paraugs-skolu-apvienosana | grep -q '<div id="root">'
           curl --silent --fail http://127.0.0.1:8080/corrections | grep -q '<div id="root">'
+          # The admin API refuses requests without a session (and without its header).
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' -H 'X-Requested-With: lv-atlas' http://127.0.0.1:8080/api/admin/me)" = 401
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/admin/candidates)" = 403
       - name: Show logs
         if: failure()
         run: docker compose -f compose.yaml logs

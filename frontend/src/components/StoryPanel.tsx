@@ -57,7 +57,8 @@ export function StoryPanel({ slug }: { slug: string }) {
   );
 }
 
-function StoryBody({ story }: { story: StoryDetail }) {
+/** The story itself; the admin preview renders drafts with it, exactly as published. */
+export function StoryBody({ story }: { story: StoryDetail }) {
   const { t } = useTranslation();
   const language = useLanguage();
   const sources = new Map(story.sources.map((source) => [source.id, source]));

@@ -1,6 +1,6 @@
-"""Background worker: a heartbeat, feed ingestion (M3) and pruning of old feed items.
+"""Background worker: a heartbeat, feed ingestion (M3), pruning and the agent newsroom (M4).
 
-Later milestones add agent runs (M4) and weather refreshes (M6). The scheduler only fires
+Later milestones add and weather refreshes (M6). The scheduler only fires
 timers: pipeline state lives in database status columns.
 
 Run with: python -m app.worker
@@ -22,6 +22,9 @@ from app.ingest.fetch import Fetcher, make_client
 from app.ingest.run import ingest, prune
 from app.log import configure_logging
 from app.models import WorkerHeartbeat
+from app.newsroom.llm import AnthropicLLM
+from app.newsroom.pipeline import Newsroom, advance, run_scout
+from app.newsroom.sources import newsroom_client
 
 log = logging.getLogger(__name__)
 
@@ -48,8 +51,21 @@ def prune_job(engine: Engine, keep_days: int) -> None:
     log.info("pruned %d feed items older than %d days", deleted, keep_days)
 
 
+def newsroom_job(engine: Engine, newsroom: Newsroom) -> None:
+    now = datetime.now(UTC)
+    created = run_scout(engine, newsroom, now)
+    if created:
+        log.info("scout: %d new candidates", created)
+    steps = advance(engine, newsroom, now)
+    if steps:
+        log.info("newsroom: %d steps taken", steps)
+
+
 def build_scheduler(
-    settings: Settings, engine: Engine, fetcher: Fetcher | None = None
+    settings: Settings,
+    engine: Engine,
+    fetcher: Fetcher | None = None,
+    newsroom: Newsroom | None = None,
 ) -> BlockingScheduler:
     scheduler = BlockingScheduler(timezone="Europe/Riga")
     scheduler.add_job(
@@ -85,6 +101,19 @@ def build_scheduler(
             max_instances=1,
             coalesce=True,
         )
+    if newsroom is not None:
+        # Scouts when due (every few hours), then moves a few candidates one step on. Each
+        # step stops by itself once today's model budget is spent.
+        scheduler.add_job(
+            newsroom_job,
+            "interval",
+            minutes=5,
+            args=[engine, newsroom],
+            id="newsroom",
+            next_run_time=datetime.now(UTC) + timedelta(seconds=60),
+            max_instances=1,
+            coalesce=True,
+        )
     return scheduler
 
 
@@ -98,12 +127,23 @@ def main() -> None:
     engine = create_db_engine(settings)
     client = make_client()
     fetcher = Fetcher(client, settings.ingest_user_agent, settings.ingest_host_delay_seconds)
-    scheduler = build_scheduler(settings, engine, fetcher)
+    page_client = newsroom_client()
+    newsroom = None
+    if settings.newsroom_enabled and settings.anthropic_api_key is not None:
+        newsroom = Newsroom(
+            llm=AnthropicLLM(settings.anthropic_api_key.get_secret_value()),
+            fetcher=Fetcher(
+                page_client, settings.ingest_user_agent, settings.ingest_host_delay_seconds
+            ),
+            settings=settings,
+        )
+    scheduler = build_scheduler(settings, engine, fetcher, newsroom)
     signal.signal(signal.SIGTERM, _exit_on_sigterm)
     log.info(
-        "worker started, heartbeat every %ss, ingestion %s",
+        "worker started, heartbeat every %ss, ingestion %s, newsroom %s",
         settings.worker_heartbeat_seconds,
         "on" if settings.ingest_enabled else "off",
+        "on" if newsroom else "off (no ANTHROPIC_API_KEY or NEWSROOM_ENABLED=false)",
     )
     try:
         scheduler.start()
@@ -111,6 +151,7 @@ def main() -> None:
         log.info("worker stopping")
     finally:
         client.close()
+        page_client.close()
         engine.dispose()
 
 

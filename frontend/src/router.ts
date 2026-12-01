@@ -4,8 +4,20 @@ import { type MouseEvent, useSyncExternalStore } from "react";
  * The site's few pages, read from the address bar. A handful of routes doesn't need a router
  * library: the History API and one event are enough.
  */
+export type AdminView = "queue" | "candidate" | "submit" | "sources" | "corrections" | "dashboard";
+
 export type Route =
-  { page: "map"; story: null } | { page: "map"; story: string } | { page: "corrections" };
+  | { page: "map"; story: null }
+  | { page: "map"; story: string }
+  | { page: "corrections" }
+  | { page: "admin"; view: AdminView; id: number | null };
+
+const ADMIN_VIEWS: Record<string, AdminView> = {
+  submit: "submit",
+  sources: "sources",
+  corrections: "corrections",
+  dashboard: "dashboard",
+};
 
 const CHANGE = "lv-atlas:navigate";
 
@@ -19,11 +31,22 @@ export function parseRoute(pathname: string): Route {
     }
   }
   if (/^\/corrections\/?$/.test(pathname)) return { page: "corrections" };
+  const admin = /^\/admin(?:\/([a-z]+)(?:\/(\d+))?)?\/?$/.exec(pathname);
+  if (admin) {
+    const [, section, id] = admin;
+    if (section === "candidates" && id) return { page: "admin", view: "candidate", id: Number(id) };
+    const view = section ? ADMIN_VIEWS[section] : "queue";
+    if (view) return { page: "admin", view, id: null };
+  }
   return { page: "map", story: null };
 }
 
 export function routePath(route: Route): string {
   if (route.page === "corrections") return "/corrections";
+  if (route.page === "admin") {
+    if (route.view === "candidate") return `/admin/candidates/${route.id ?? ""}`;
+    return route.view === "queue" ? "/admin" : `/admin/${route.view}`;
+  }
   return route.story ? `/story/${encodeURIComponent(route.story)}` : "/";
 }
 

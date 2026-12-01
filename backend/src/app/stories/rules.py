@@ -36,15 +36,18 @@ class Problem:
 def is_confirmable(sources: list[SourceDraft], outlets: dict[str, OutletDraft]) -> bool:
     """`confirmed` needs a primary document, or articles from at least two different owners.
 
-    Statements don't count towards independence: they come from a party with an interest.
+    Statements don't count towards independence: they come from a party with an interest. Nor
+    do outlets whose owner hasn't been verified: they might share an owner with the other one.
     """
     if any(source.kind == "primary_document" for source in sources):
         return True
-    owners = {
-        outlets[source.outlet].owner.casefold()
-        for source in sources
-        if source.kind == "article" and source.outlet in outlets
-    }
+    owners = set()
+    for source in sources:
+        if source.kind != "article" or source.outlet not in outlets:
+            continue
+        owner = outlets[source.outlet].owner
+        if owner and owner.strip():
+            owners.add(owner.strip().casefold())
     return len(owners) >= 2
 
 
@@ -94,7 +97,8 @@ def check_story(
                 Problem(
                     "confirmed-without-support",
                     where,
-                    f"{claim.key}: needs a primary document or two independent outlets",
+                    f"{claim.key}: needs a primary document or two outlets with different, "
+                    "verified owners",
                 )
             )
 

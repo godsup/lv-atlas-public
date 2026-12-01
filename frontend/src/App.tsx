@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { fetchStories } from "./api/stories.ts";
 import { CorrectionsPage } from "./components/CorrectionsPage.tsx";
@@ -19,6 +19,9 @@ import { storiesInView } from "./stories/inView.ts";
 import { useLanguage } from "./useLanguage.ts";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
+
+// The admin area is only for the editor: its code loads when /admin is opened.
+const AdminApp = lazy(() => import("./admin/AdminApp.tsx"));
 
 /** Matches the stylesheet's phone breakpoint, where the panels stack below the map. */
 const PHONE_LAYOUT = "(max-width: 640px)";
@@ -72,7 +75,13 @@ export function App() {
         <LanguageSwitcher />
       </header>
 
-      {route.page === "corrections" ? <CorrectionsPage /> : <MapPage selectedStory={route.story} />}
+      {route.page === "corrections" && <CorrectionsPage />}
+      {route.page === "map" && <MapPage selectedStory={route.story} />}
+      {route.page === "admin" && (
+        <Suspense fallback={<p className="muted">{t("admin.loading")}</p>}>
+          <AdminApp view={route.view} id={route.id} />
+        </Suspense>
+      )}
 
       <footer className="statusbar">
         <span>{t("app.status")}</span>

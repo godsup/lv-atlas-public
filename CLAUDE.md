@@ -33,6 +33,13 @@ Before starting work, read [docs/SPEC.md](docs/SPEC.md) (the brief) and [docs/de
   - `fetch.py`: robots.txt, TDMRep, per-host delay. `feeds.py`, `text.py`: untrusted feed text to plain text.
   - `cluster.py`, `geocode.py`: grouping and place proposals, no model. `run.py`: one pass; the worker calls it.
   - CLI: `python -m app.ingest sources|run|status|clusters`. Feed items are private: never add a public API for them.
+- **Newsroom:** `backend/src/app/newsroom/`.
+  - `pipeline.py`: the steps (scout, extract, write, check), the budget, and human decisions. Status columns drive it.
+  - `validators.py`: the text-based hard rules (verbatim quotes, copying, wire copy, readable sources, coverage).
+  - `assemble.py`: code, not the model, fills in URLs, source kinds, owners and quote wording.
+  - `llm.py`: the provider wrapper (structured outputs, prices). Tests use `tests/newsroom_helpers.py` (fake web, scripted model): never call the real API in tests.
+  - `sources.py`: page fetching. Every redirect hop is checked against private addresses.
+  - Admin: `app/api/admin.py`, `app/auth.py` (scrypt hash, DB sessions, `X-Requested-With` header), frontend `src/admin/` (loaded lazily at /admin).
 - **Pitfalls already found:** see docs/decisions.md, "Milestone 1, the globe" (worker URL, `style.load`, MapLibre CSS overriding container position), and "Milestone 2": don't use `map.setPadding`, because the globe's `fitBounds` then picks the wrong zoom.
 
 ## Commands

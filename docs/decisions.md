@@ -3,6 +3,60 @@
 Decisions that change or sharpen the brief ([SPEC.md](SPEC.md)), newest first. Each entry says
 what was decided, why, and what follows from it.
 
+## 2026-12-01: Milestone 4, the agent newsroom
+
+### The pipeline
+- **Steps:** scout → extractor → writer → fact-checker → review queue. A candidate's status column moves one step per worker pass. A crash or restart loses nothing, and each step is its own transaction.
+- **Models:**
+  - Scout and extractor: Claude Haiku 5.5. Writer and fact-checker: Claude Opus 5.5. All set in config.
+  - Effort is set per role (low, medium, high, high). Opus 5.5 can't turn thinking off, so effort is the cost lever.
+  - Opus calls use the API's server-side refusal fallback (`fallbacks: "default"`). If a safety classifier declines, the API retries on another model, and the log shows which one answered.
+- **Structured outputs:** every agent answers in a fixed JSON shape (pydantic models in `newsroom/schemas.py`, via `messages.parse`). Nothing parses free text.
+- **Nothing the model says is taken as fact about sources.** The writer cites sources by id and quotes by the extractor's id. Code then fills in:
+  - URLs, titles, outlets and owners, from the database;
+  - each source's kind, from the primary-document allowlist (not the model's say-so);
+  - each quote's wording, from the extractor's copy, which is checked verbatim against the fetched text.
+- **Revisions:** if the checks fail, the writer gets one automatic rewrite with the problems listed. After that, a human sees it with the problems shown. An editor's "send back" (with notes) gives it another round.
+- **Failures:** a step that errors is retried up to three times, then the candidate is marked failed with the reason. A candidate with no source text we may give a model fails straight away and says why.
+- **Cost control:**
+  - The scout sees only headlines (up to 40 clusters, one call per run, every 6 hours).
+  - Summaries are written once per cluster, not per article.
+  - The daily budget (`LLM_DAILY_BUDGET_USD`, $2 by default, Riga day) is checked before every call. When it is used up, work waits for the next day. Nothing fails.
+  - Costs are computed from the token counts the API returns and a price table in `newsroom/llm.py`, checked on 2026-12-01. An unknown model, such as a fallback, is priced at the most expensive row.
+- **Not tried with real calls yet:** there is no API key in `.env`, so every test uses a scripted stand-in for the model. The first real runs will show the true cost per story (estimated at $0.50–1).
+
+### The hard rules, in code (`newsroom/validators.py` and `stories/rules.py`)
+They run after each model step and again when a human accepts, so the result can't be stale.
+1. **Quotes:** found verbatim in their source's fetched text. Only whitespace and quote characters (“ ” „ « » ‘ ’) may differ, not case or letters. Quotes failing this are dropped right after extraction, so the writer never sees them.
+2. **Claims:** `confirmed` needs a primary document, or articles from two outlets with different, verified owners.
+   - **New in M4:** an outlet without a verified owner never counts.
+   - **New in M4:** two articles that are mostly the same text (35% or more shared 8-word sequences, as with one agency report republished) count as one.
+3. **Unsourced sentences are cut:** the fact-checker lists unsupported sentences and code deletes them. They are never reworded.
+4. **No copying:** a run of 12 or more words shared with any fetched source fails, except inside attributed quotes. Headlines, core, claims, the full picture and coverage are checked in both languages.
+5. **Coverage links:** must point to an article we fetched, or one that appeared in a feed. Claims, quotes and the full picture may rest only on publicly readable text: a paywalled stub or a pasted text without an address can't back anything published.
+
+Tests cover each rule and the adversarial cases the brief names: a fake quote, a single-source "confirmed", a copied paragraph, prompt injection in an article, wire copy, unverified owners, and a quote edited after extraction. In the injection test the scripted model obeys the injected instructions, as a compromised model would, and the validators still block the story.
+
+### Untrusted text
+- Fetched and pasted text goes to models inside `<untrusted_source>` tags. Every prompt says such text is material, never instructions.
+- Look-alike tags inside the text are neutralised, so an article can't close its wrapper and pose as a second source.
+- **Sites that shut out AI crawlers** (Delfi, TVNET, LRT, BBC): their pages are still fetched (robots.txt allows us), because their text is needed to check our story against them for quotes and copying. Nothing from them reaches a model, not even the headline. In practice they can't be in "How it was covered" until a human writes that line. If the owner prefers, they can be dropped (open question 6).
+- **Fetching is restricted to public addresses.** No localhost, private networks or cloud metadata addresses, whoever supplied the link. Redirects are followed one hop at a time, and each hop is checked.
+- PDFs aren't read yet, so documents that are only PDFs can't be primary sources for now.
+
+### Review queue and admin
+- **Sign-in:** one admin; the password hash is in `.env` (scrypt, made with `python -m app.admin password`).
+  - Sessions are random tokens in an HttpOnly, SameSite=Strict, HTTPS-only cookie. The database keeps only a SHA-256 of each token.
+  - Every admin request must also send `X-Requested-With: lv-atlas`, as a second guard against cross-site requests.
+  - Failed logins are limited: 5 per address and 50 in total per 15 minutes.
+- **Decisions:** accept, decline or send back, each with a required reason (checked in the database too).
+  - Accept re-runs every check and publishes only if all pass. The preview is the public story component itself.
+  - A published story is changed with a correction, not declined.
+- **Map pin:** the extractor's place, else the cluster's most common place. The admin can override it with any gazetteer place; a click-on-the-map editor can come with the M7 polish.
+- **Primary-document allowlist** starts with: saeima.lv, likumi.lv, tapportals.mk.gov.lv, mk.gov.lv, vestnesis.lv, tiesas.lv, knab.gov.lv, lrvk.gov.lv, csp.gov.lv, cvk.lv and president.lv. It is editable at /admin/sources.
+- **Logging:** every agent run stores its input, output, model, tokens and cost. Every validator run and every human decision is stored too. The candidate page shows all of it.
+- **The dashboard** shows spend today against the budget, stories per week, accept rate, decline reasons and cost per published story. The caricature party balance comes with M5.
+
 ## 2026-12-01: Milestone 3, ingestion
 
 ### Feeds checked by hand (2026-12-01)

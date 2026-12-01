@@ -214,3 +214,34 @@ def test_the_sample_stories_pass_every_rule() -> None:
     assert check_bundle(bundle) == []
     assert bundle.stories
     assert all(story.is_sample for story in bundle.stories)
+
+
+def test_outlets_without_a_verified_owner_never_confirm() -> None:
+    """Registry outlets start without an owner: they might share one with the other outlet."""
+    outlets = {o["key"]: OutletDraft.model_validate(o) for o in OUTLETS}
+    outlets["u"] = OutletDraft(
+        key="u",
+        name="U",
+        url="https://u.example.com/",
+        language="lv",
+    )
+    outlets["u2"] = OutletDraft(
+        key="u2",
+        name="U2",
+        url="https://u2.example.com/",
+        owner="  ",
+        language="lv",
+    )
+    sources = {s["key"]: SourceDraft.model_validate(s) for s in SOURCES}
+    for key, outlet in (("art-u", "u"), ("art-u2", "u2")):
+        sources[key] = SourceDraft(
+            key=key,
+            url=f"https://{outlet}.example.com/1",
+            title=key,
+            kind="article",
+            outlet=outlet,
+        )
+    for cited in (["art-a", "art-u"], ["art-u", "art-u2"]):
+        draft = StoryDraft.model_validate(story(claims=claim("confirmed", cited)))
+        rules = {problem.rule for problem in check_story(draft, sources, outlets)}
+        assert "confirmed-without-support" in rules

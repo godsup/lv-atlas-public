@@ -23,7 +23,8 @@ class OutletDraft(_Strict):
     key: Key
     name: str = Field(max_length=200)
     url: HttpUrl
-    owner: str = Field(max_length=200)
+    # None: not verified yet. Such an outlet never counts as an independent source.
+    owner: str | None = Field(default=None, max_length=200)
     language: str = Field(max_length=8)
     leaning_note: Localized | None = None
 

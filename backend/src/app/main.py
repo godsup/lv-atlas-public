@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app import __version__
+from app.api.admin import router as admin_router
 from app.api.health import router as health_router
 from app.api.stories import router as stories_router
 from app.config import Settings, get_settings
@@ -39,4 +40,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.include_router(health_router, prefix="/api")
     app.include_router(stories_router, prefix="/api")
+    app.include_router(admin_router, prefix="/api")
     return app

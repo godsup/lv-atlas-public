@@ -48,6 +48,28 @@ class Settings(BaseSettings):
     ingest_user_agent: str = "lv-atlas/0.1"
     ingest_host_delay_seconds: float = Field(default=2.0, ge=0)
 
+    # Agent newsroom (M4). Without an API key the newsroom stays idle; nothing else changes.
+    anthropic_api_key: SecretStr | None = None
+    newsroom_enabled: bool = True
+    # A hard stop: no model call starts once today's spend (Riga time) reaches this.
+    llm_daily_budget_usd: float = Field(default=2.0, ge=0)
+    model_scout: str = "claude-haiku-5-5"
+    model_extractor: str = "claude-haiku-5-5"
+    model_writer: str = "claude-opus-5-5"
+    model_factchecker: str = "claude-opus-5-5"
+    scout_every_hours: int = Field(default=6, ge=1)
+    # At most this many new candidates per scout run, each scoring at least scout_min_score.
+    scout_max_candidates: int = Field(default=2, ge=0)
+    scout_min_score: int = Field(default=7, ge=0, le=10)
+
+    # Admin sign-in. Set the hash with `python -m app.admin password`; until then nobody can
+    # sign in.
+    admin_username: str = "admin"
+    admin_password_hash: SecretStr | None = None
+    admin_session_hours: int = Field(default=12, ge=1)
+    # Send the session cookie over HTTPS only (turn off only for plain-HTTP local testing).
+    admin_cookie_secure: bool = True
+
     @property
     def database_url(self) -> URL:
         return URL.create(
