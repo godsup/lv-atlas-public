@@ -3,6 +3,60 @@
 Decisions that change or sharpen the brief ([SPEC.md](SPEC.md)), newest first. Each entry says
 what was decided, why, and what follows from it.
 
+## 2026-12-01: Milestone 3, ingestion
+
+### Feeds checked by hand (2026-12-01)
+- **In the registry (15 feeds, 11 outlets):**
+  - LSM (lv, ru, en), Delfi (lv, ru), TVNET (lv, ru), Jauns.lv, LA.lv, NRA, IR and Re:Baltica;
+  - ERR News, LRT English and BBC News (Europe), for Baltic and world context.
+- **Each one:** it answered with a feed, and robots.txt allows our user agent. The URLs are in `backend/src/app/ingest/sources.json`. Several differ from the obvious guess: NRA is `/rss/jaunakas-zinas/`, IR is `/rss` and LA.lv is `/feed`.
+- **Left out:**
+  - LETA: no public feed (404). It is a paid wire service.
+  - Reuters: no public feed, and robots.txt shuts out unknown bots.
+  - AP: its feed needs a login (401), and robots.txt disallows it for us.
+- **Owners are empty.** The registry doesn't guess who owns an outlet. Until the site's owner fills it in, an outlet can't count as an independent second source. `outlets.owner` became optional for this.
+
+### Sites that shut out AI crawlers
+- Delfi, TVNET, LRT and the BBC disallow GPTBot, ClaudeBot, CCBot and Google-Extended in robots.txt. ERR disallows only GPTBot. They all allow other bots, including ours.
+- **What we do:**
+  - We read their feeds (headline, link, short summary), as robots.txt allows.
+  - Every item from such a site is marked `ai_opt_out`. The newsroom (M4) must not send those articles' text to a model.
+  - They can still appear in "How it was covered" (headline and link) and in clusters.
+- This is stricter than robots.txt requires. **The owner may want it stricter still** (don't read those feeds at all) or looser.
+- Items also carry `tdm_reserved` from TDMRep (`tdm-reservation` header or `/.well-known/tdmrep.json`). None of the 15 sites uses TDMRep today. A feed whose own response reserves TDM isn't read at all.
+
+### How a feed is read
+- **The fetcher** sends its own user agent (`lv-atlas/0.1`; add a contact URL once the site has one, via `INGEST_USER_AGENT`).
+  - It reads robots.txt per host (RFC 9309: a missing file allows, a server error disallows) and waits 2 s between requests to one host.
+  - It refuses responses over 5 MB and uses conditional requests (ETag / Last-Modified), so an unchanged feed costs one short request.
+- **The worker** wakes every 5 minutes, and each feed is read when it's due (every 20 minutes). A failing feed waits 2, 4 … 32 intervals; one broken feed never stops the others.
+- **Only feeds in the database are read.** `python -m app.ingest sources` loads the registry. Nothing is fetched until someone runs it, so CI and fresh installs don't contact news sites.
+- **Feed text is untrusted.** Titles and summaries become plain text: tags dropped, script and style removed whole, invisible and bidirectional-control characters removed. Links must be http(s), and tracking parameters are dropped.
+- **Feed items are private.** No API serves them. They're deleted after 30 days (`INGEST_KEEP_DAYS`), and no article pages are fetched yet: the extractor does that in M4.
+- New libraries: feedparser (feed formats), and httpx2 moved from a test-only to a runtime dependency.
+
+### Duplicates and clusters, without a model
+- The same article address (after cleaning) is stored once, whichever feed brings it.
+- Items in the same language within 48 hours join a cluster when their headlines share at least two stemmed words and are similar overall (headline and lead).
+- **It errs towards splitting:** a missed merge costs the scout a second look, while a wrong merge would mix two stories' sources.
+- Languages are never merged here; the scout (M4) can do that.
+- **On the first real run** (608 items), the 25 multi-outlet clusters were all correct. Example: the same grain-transit story from five outlets.
+- Wire copy republished by several outlets ends up in one cluster. Spotting it as one origin (one source, not several) is still M4's job.
+
+### Places
+- **The gazetteer** comes from Wikidata (CC0), saved in the repo as `app/ingest/places.json`: 10 state cities, 71 towns, 35 municipalities, 3 large villages and the 5 historical regions, with Latvian, English and Russian names.
+- **Matching:**
+  - Names match with their Latvian and Russian case endings (Rīgā, Liepājas, Риге, Ogres novadā).
+  - Matching is case-sensitive, so "jūrmala" (the seaside) isn't Jūrmala.
+  - A place in the headline beats one in the summary, and a town beats a municipality or region.
+- If no place is named but the Saeima, the Cabinet or the President is, the proposal is Riga, with that reason saved. Plain "valdība" (government) was dropped from that list: it also matches other countries' governments.
+- **Coverage on the first run:** about a fifth of the Latvian and Russian items got a place. Many national stories name none. Places are only proposals: the extractor and the admin decide in M4.
+
+### Not done in M3
+- **GDELT** (optional for v1) is left for the geopolitics beat.
+- **Baltic Watch:** a `SignalSource` interface with a stub adapter is in `app/ingest/signals.py`.
+- **Source manager UI:** comes with the admin UI. Until then, edit `sources.json` and run `python -m app.ingest sources`; `python -m app.ingest status` shows each feed's state.
+
 ## 2026-11-30: Milestone 2, stories on the map
 
 ### Sample stories are made up, and say so
@@ -228,3 +282,5 @@ The owner was told these would apply unless they objected, and nobody has object
 3. **LLM spending cap:** proposed default is a $2/day hard stop.
 4. **Hosting:** proposed default is a small EU VPS (e.g. Hetzner) running Compose with Caddy.
 5. **Caricature art (M5):** manual upload only at first, or an image provider.
+6. **Sites that shut out AI crawlers** (Delfi, TVNET, LRT, BBC): keep reading their feeds but never send their article text to a model (the current default), or drop them entirely? See "Milestone 3, ingestion".
+7. **Outlet owners:** the registry leaves them empty. They need filling in before a "confirmed" claim can rest on two outlets.

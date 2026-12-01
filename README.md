@@ -18,7 +18,7 @@ Every story shows its sources, who said what, and which claims are confirmed and
 | M0 | Scaffold: repo, Docker, lint/test setup, CI | done (Docker stack checked in CI only) |
 | M1 | Globe | done (Esri imagery once a key is set) |
 | M2 | Stories on the map | done (made-up sample stories) |
-| M3 | Ingestion | not started |
+| M3 | Ingestion | done (15 feeds; owners to be filled in) |
 | M4 | Agent newsroom | not started |
 | M5 | Satire | not started |
 | M6 | Weather layers | not started |
@@ -104,6 +104,24 @@ Until the newsroom exists (M4), the map shows four hand-written **sample stories
 - Load or reload them: `uv run python -m app.seed` (from `backend/`). It refuses to run when `APP_ENV=production`.
 - They live in `backend/src/app/sample_data/stories.json`, in the same format the writer agent will produce. Every story is checked against the hard rules (`app/stories/rules.py`) before it is stored.
 - The public API: `/api/stories` (pins), `/api/stories/<slug>` (one story) and `/api/corrections`. Only published stories are returned.
+
+## Ingestion (news feeds)
+
+The worker reads the news feeds in the source registry every 20 minutes, and groups items that report the same news. It also proposes a place in Latvia for each item. Feed items are private working material: no API serves them, and they're deleted after 30 days.
+
+From `backend/`:
+
+```
+uv run python -m app.ingest sources    # load app/ingest/sources.json into the registry (once, and after edits)
+uv run python -m app.ingest run        # read every feed now, instead of waiting for the worker
+uv run python -m app.ingest status     # each feed's last result
+uv run python -m app.ingest clusters   # recent news covered by two or more outlets
+```
+
+- Nothing is fetched until `sources` has been run, so fresh installs and CI don't contact news sites.
+- The fetcher follows robots.txt, waits between requests to one site, and marks items from sites that shut out AI crawlers. See docs/decisions.md, "Milestone 3, ingestion".
+- Outlet owners start empty on purpose. Fill them in before relying on "two independent sources".
+- Settings: `INGEST_ENABLED`, `INGEST_INTERVAL_MINUTES`, `INGEST_KEEP_DAYS`, `INGEST_USER_AGENT` (see `.env.example`).
 
 ## Esri imagery key
 

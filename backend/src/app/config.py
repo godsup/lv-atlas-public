@@ -36,6 +36,18 @@ class Settings(BaseSettings):
     worker_name: str | None = None  # defaults to the container/host name
     worker_heartbeat_seconds: int = Field(default=30, ge=1)
 
+    # Ingestion (M3). The worker only reads feeds that are in the database's registry, which
+    # `python -m app.ingest sources` fills from app/ingest/sources.json.
+    ingest_enabled: bool = True
+    ingest_interval_minutes: int = Field(default=20, ge=5)
+    # Kept for finding and checking stories only, then deleted.
+    ingest_keep_days: int = Field(default=30, ge=1)
+    # Sent with every request. Add a contact address once the site has one, e.g.
+    # "lv-atlas/0.1 (+https://example.lv/about-our-bot)". The robots.txt product token is the
+    # part before the slash.
+    ingest_user_agent: str = "lv-atlas/0.1"
+    ingest_host_delay_seconds: float = Field(default=2.0, ge=0)
+
     @property
     def database_url(self) -> URL:
         return URL.create(

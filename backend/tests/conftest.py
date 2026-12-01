@@ -82,7 +82,12 @@ def engine(settings: Settings, alembic_cfg: Config) -> Iterator[Engine]:
 def db(engine: Engine) -> Engine:
     """The migrated test database, emptied of rows earlier tests wrote."""
     with engine.begin() as conn:
-        conn.execute(text("TRUNCATE worker_heartbeat, stories, sources, outlets CASCADE"))
+        conn.execute(
+            text(
+                "TRUNCATE worker_heartbeat, stories, sources, feed_items, feeds, item_clusters,"
+                " outlets CASCADE"
+            )
+        )
     return engine
 
 

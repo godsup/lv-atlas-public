@@ -1,7 +1,7 @@
-"""Background worker. M0 runs only a heartbeat job.
+"""Background worker: a heartbeat, feed ingestion (M3) and pruning of old feed items.
 
-Later milestones add RSS ingestion (M3), agent runs (M4) and weather refreshes (M6). The
-scheduler only fires timers: pipeline state lives in database status columns.
+Later milestones add agent runs (M4) and weather refreshes (M6). The scheduler only fires
+timers: pipeline state lives in database status columns.
 
 Run with: python -m app.worker
 """
@@ -9,7 +9,7 @@ Run with: python -m app.worker
 import logging
 import signal
 import socket
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from types import FrameType
 
 from apscheduler.schedulers.blocking import BlockingScheduler
@@ -18,6 +18,8 @@ from sqlalchemy.dialects.postgresql import insert
 
 from app.config import Settings, get_settings
 from app.db import create_db_engine
+from app.ingest.fetch import Fetcher, make_client
+from app.ingest.run import ingest, prune
 from app.log import configure_logging
 from app.models import WorkerHeartbeat
 
@@ -35,7 +37,20 @@ def record_heartbeat(engine: Engine, worker_name: str) -> None:
     log.debug("heartbeat recorded for %s", worker_name)
 
 
-def build_scheduler(settings: Settings, engine: Engine) -> BlockingScheduler:
+def ingest_job(engine: Engine, fetcher: Fetcher, interval_minutes: int) -> None:
+    result = ingest(engine, fetcher, datetime.now(UTC), timedelta(minutes=interval_minutes))
+    if result.feeds:
+        log.info("ingestion: %d feeds read, %d new items", len(result.feeds), result.new_items)
+
+
+def prune_job(engine: Engine, keep_days: int) -> None:
+    deleted = prune(engine, datetime.now(UTC), keep_days)
+    log.info("pruned %d feed items older than %d days", deleted, keep_days)
+
+
+def build_scheduler(
+    settings: Settings, engine: Engine, fetcher: Fetcher | None = None
+) -> BlockingScheduler:
     scheduler = BlockingScheduler(timezone="Europe/Riga")
     scheduler.add_job(
         record_heartbeat,
@@ -47,6 +62,29 @@ def build_scheduler(settings: Settings, engine: Engine) -> BlockingScheduler:
         max_instances=1,
         coalesce=True,
     )
+    if fetcher is not None and settings.ingest_enabled:
+        # Wakes every few minutes; each feed decides whether it is due (and backs off when
+        # it keeps failing). Only feeds in the registry are read.
+        scheduler.add_job(
+            ingest_job,
+            "interval",
+            minutes=5,
+            args=[engine, fetcher, settings.ingest_interval_minutes],
+            id="ingest",
+            next_run_time=datetime.now(UTC) + timedelta(seconds=15),
+            max_instances=1,
+            coalesce=True,
+        )
+        scheduler.add_job(
+            prune_job,
+            "cron",
+            hour=4,
+            minute=17,
+            args=[engine, settings.ingest_keep_days],
+            id="prune",
+            max_instances=1,
+            coalesce=True,
+        )
     return scheduler
 
 
@@ -58,14 +96,21 @@ def main() -> None:
     settings = get_settings()
     configure_logging(settings.log_level)
     engine = create_db_engine(settings)
-    scheduler = build_scheduler(settings, engine)
+    client = make_client()
+    fetcher = Fetcher(client, settings.ingest_user_agent, settings.ingest_host_delay_seconds)
+    scheduler = build_scheduler(settings, engine, fetcher)
     signal.signal(signal.SIGTERM, _exit_on_sigterm)
-    log.info("worker started, heartbeat every %ss", settings.worker_heartbeat_seconds)
+    log.info(
+        "worker started, heartbeat every %ss, ingestion %s",
+        settings.worker_heartbeat_seconds,
+        "on" if settings.ingest_enabled else "off",
+    )
     try:
         scheduler.start()
     except KeyboardInterrupt, SystemExit:
         log.info("worker stopping")
     finally:
+        client.close()
         engine.dispose()
 
 

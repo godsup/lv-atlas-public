@@ -28,6 +28,11 @@ Before starting work, read [docs/SPEC.md](docs/SPEC.md) (the brief) and [docs/de
   - `store.py`: saves a bundle only if every rule passes.
   - Public API: `app/api/stories.py`. Sample data: `app/sample_data/stories.json` (all made up; load with `python -m app.seed`).
   - Frontend: `src/components/StoryList.tsx`, `StoryPanel.tsx` and `CorrectionsPage.tsx`, plus `src/router.ts`.
+- **Ingestion:** `backend/src/app/ingest/`.
+  - `sources.json`: the feed registry (checked by hand); `places.json`: the gazetteer (Wikidata).
+  - `fetch.py`: robots.txt, TDMRep, per-host delay. `feeds.py`, `text.py`: untrusted feed text to plain text.
+  - `cluster.py`, `geocode.py`: grouping and place proposals, no model. `run.py`: one pass; the worker calls it.
+  - CLI: `python -m app.ingest sources|run|status|clusters`. Feed items are private: never add a public API for them.
 - **Pitfalls already found:** see docs/decisions.md, "Milestone 1, the globe" (worker URL, `style.load`, MapLibre CSS overriding container position), and "Milestone 2": don't use `map.setPadding`, because the globe's `fitBounds` then picks the wrong zoom.
 
 ## Commands

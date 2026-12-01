@@ -1,0 +1,81 @@
+{
+ "about": "The feed registry. Every feed URL was checked by hand on 2026-12-01: it answered with a feed, and robots.txt allows our user agent. Owners are left empty on purpose: ownership is never guessed, and the site's owner fills it in. `python -m app.ingest sources` loads this file; it adds and updates, and never removes or overwrites an owner set in the database.",
+ "outlets": [
+  {
+   "name": "LSM",
+   "url": "https://www.lsm.lv/",
+   "language": "lv",
+   "feeds": [
+    {"url": "https://www.lsm.lv/rss/", "language": "lv"},
+    {"url": "https://rus.lsm.lv/rss/", "language": "ru"},
+    {"url": "https://eng.lsm.lv/rss/", "language": "en"}
+   ]
+  },
+  {
+   "name": "Delfi",
+   "url": "https://www.delfi.lv/",
+   "language": "lv",
+   "feeds": [
+    {"url": "https://www.delfi.lv/rss/index.xml", "language": "lv"},
+    {"url": "https://rus.delfi.lv/rss/index.xml", "language": "ru"}
+   ]
+  },
+  {
+   "name": "TVNET",
+   "url": "https://www.tvnet.lv/",
+   "language": "lv",
+   "feeds": [
+    {"url": "https://www.tvnet.lv/rss", "language": "lv"},
+    {"url": "https://rus.tvnet.lv/rss", "language": "ru"}
+   ]
+  },
+  {
+   "name": "Jauns.lv",
+   "url": "https://jauns.lv/",
+   "language": "lv",
+   "feeds": [{"url": "https://jauns.lv/rss", "language": "lv"}]
+  },
+  {
+   "name": "LA.lv",
+   "url": "https://www.la.lv/",
+   "language": "lv",
+   "feeds": [{"url": "https://www.la.lv/feed", "language": "lv"}]
+  },
+  {
+   "name": "NRA",
+   "url": "https://nra.lv/",
+   "language": "lv",
+   "feeds": [{"url": "https://nra.lv/rss/jaunakas-zinas/", "language": "lv"}]
+  },
+  {
+   "name": "IR",
+   "url": "https://ir.lv/",
+   "language": "lv",
+   "feeds": [{"url": "https://ir.lv/rss", "language": "lv"}]
+  },
+  {
+   "name": "Re:Baltica",
+   "url": "https://rebaltica.lv/",
+   "language": "lv",
+   "feeds": [{"url": "https://rebaltica.lv/feed/", "language": "lv"}]
+  },
+  {
+   "name": "ERR News",
+   "url": "https://news.err.ee/",
+   "language": "en",
+   "feeds": [{"url": "https://news.err.ee/rss", "language": "en"}]
+  },
+  {
+   "name": "LRT English",
+   "url": "https://www.lrt.lt/en",
+   "language": "en",
+   "feeds": [{"url": "https://www.lrt.lt/en/news-in-english?rss", "language": "en"}]
+  },
+  {
+   "name": "BBC News",
+   "url": "https://www.bbc.com/news",
+   "language": "en",
+   "feeds": [{"url": "https://feeds.bbci.co.uk/news/world/europe/rss.xml", "language": "en"}]
+  }
+ ]
+}

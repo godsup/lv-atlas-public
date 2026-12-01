@@ -2,7 +2,7 @@
   "app": {
     "name": "lv-atlas",
     "tagline": "Ziņas kartē. Katram apgalvojumam redzams avots.",
-    "status": "Posms M2: ziņas kartē (pagaidām tikai izdomāti paraugi)."
+    "status": "Posms M3: ziņu avotu lasīšana (kartē joprojām tikai izdomāti paraugi)."
   },
   "language": {
     "label": "Valoda",

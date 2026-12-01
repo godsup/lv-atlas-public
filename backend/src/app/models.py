@@ -60,14 +60,19 @@ def _one_of(column: str, values: tuple[str, ...]) -> str:
 
 
 class Outlet(Base):
-    """A news outlet. `owner` is what the "independent sources" rule compares."""
+    """A news outlet. `owner` is what the "independent sources" rule compares.
+
+    Ownership is never guessed: outlets from the ingestion registry start with no owner until
+    the site's owner verifies one. An outlet without a verified owner can't count as an
+    independent second source (enforced when the newsroom checks stories, M4).
+    """
 
     __tablename__ = "outlets"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(200), unique=True)
     url: Mapped[str] = mapped_column(String(2000))
-    owner: Mapped[str] = mapped_column(String(200))
+    owner: Mapped[str | None] = mapped_column(String(200))
     language: Mapped[str] = mapped_column(String(8))
     leaning_note: Mapped[Localized | None] = mapped_column(JSONB)
 
@@ -260,3 +265,83 @@ class Correction(Base):
     what_changed: Mapped[Localized] = mapped_column(JSONB)
 
     story: Mapped[Story] = relationship(back_populates="corrections")
+
+
+# --- Ingestion (M3) -----------------------------------------------------------------------
+# Private working material: feed items hold other outlets' headlines and summaries. They are
+# used to find and check stories and are never served publicly.
+
+
+class Feed(Base):
+    """An RSS/Atom feed in the source registry, with the state of its last fetch."""
+
+    __tablename__ = "feeds"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    outlet_id: Mapped[int] = mapped_column(ForeignKey("outlets.id"))
+    url: Mapped[str] = mapped_column(String(2000), unique=True)
+    language: Mapped[str] = mapped_column(String(8))
+    enabled: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    # For conditional requests: the server's validators from the last full response.
+    etag: Mapped[str | None] = mapped_column(String(500))
+    last_modified: Mapped[str | None] = mapped_column(String(100))
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ok_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # ok, not_modified, robots, tdm, http_<code>, error
+    last_status: Mapped[str | None] = mapped_column(String(40))
+    last_error: Mapped[str | None] = mapped_column(String(500))
+    failures: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+
+    outlet: Mapped[Outlet] = relationship()
+
+
+class ItemCluster(Base):
+    """Feed items that look like the same news, grouped before any model sees them.
+
+    The scout (M4) turns clusters into story candidates, so it summarises once per cluster.
+    """
+
+    __tablename__ = "item_clusters"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    last_item_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    items: Mapped[list[FeedItem]] = relationship(
+        back_populates="cluster", order_by="FeedItem.published_at"
+    )
+
+
+class FeedItem(Base):
+    """One entry from a feed: headline, link and summary, stored as plain text."""
+
+    __tablename__ = "feed_items"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    feed_id: Mapped[int] = mapped_column(ForeignKey("feeds.id", ondelete="CASCADE"), index=True)
+    outlet_id: Mapped[int] = mapped_column(ForeignKey("outlets.id"), index=True)
+    # The article address without tracking parameters or fragment: the duplicate check.
+    url: Mapped[str] = mapped_column(String(2000), unique=True)
+    guid: Mapped[str | None] = mapped_column(String(2000))
+    title: Mapped[str] = mapped_column(String(500))
+    summary: Mapped[str] = mapped_column(Text, server_default="")
+    language: Mapped[str] = mapped_column(String(8))
+    published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    first_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    # The article's site asks AI crawlers to stay away (robots.txt), or reserves text and data
+    # mining (TDMRep). The newsroom (M4) must not send such an article's text to a model.
+    ai_opt_out: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    tdm_reserved: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    # The proposed place: a Wikidata id from the gazetteer, and why it was chosen.
+    place_id: Mapped[str | None] = mapped_column(String(20))
+    place_note: Mapped[str | None] = mapped_column(String(200))
+    location: Mapped[WKBElement | None] = mapped_column(Geometry(geometry_type="POINT", srid=4326))
+    cluster_id: Mapped[int | None] = mapped_column(
+        ForeignKey("item_clusters.id", ondelete="SET NULL"), index=True
+    )
+
+    feed: Mapped[Feed] = relationship()
+    outlet: Mapped[Outlet] = relationship()
+    cluster: Mapped[ItemCluster | None] = relationship(back_populates="items")

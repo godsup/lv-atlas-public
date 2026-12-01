@@ -2,7 +2,7 @@
   "app": {
     "name": "lv-atlas",
     "tagline": "News on a map. Every claim shows its source.",
-    "status": "Milestone M2: stories on the map (made-up samples for now)."
+    "status": "Milestone M3: reading news feeds (the map still shows made-up samples only)."
   },
   "language": {
     "label": "Language",

@@ -1,0 +1,1741 @@
+{
+ "source": "Wikidata (CC0 1.0). Built 2026-12-01 from state cities, towns, municipalities, villages over 2,000 people and the historical regions of Latvia.",
+ "places": [
+  {
+   "id": "Q80021",
+   "kind": "state_city",
+   "name": {
+    "lv": "Daugavpils",
+    "en": "Daugavpils",
+    "ru": "Даугавпилс"
+   },
+   "point": [
+    26.5161,
+    55.8714
+   ],
+   "population": 77486
+  },
+  {
+   "id": "Q179830",
+   "kind": "state_city",
+   "name": {
+    "lv": "Jelgava",
+    "en": "Jelgava",
+    "ru": "Елгава"
+   },
+   "point": [
+    23.7244,
+    56.6522
+   ],
+   "population": 54408
+  },
+  {
+   "id": "Q191120",
+   "kind": "state_city",
+   "name": {
+    "lv": "Jēkabpils",
+    "en": "Jēkabpils",
+    "ru": "Екабпилс"
+   },
+   "point": [
+    25.8664,
+    56.4975
+   ],
+   "population": 20685
+  },
+  {
+   "id": "Q178382",
+   "kind": "state_city",
+   "name": {
+    "lv": "Jūrmala",
+    "en": "Jūrmala",
+    "ru": "Юрмала"
+   },
+   "point": [
+    23.7221,
+    56.9665
+   ],
+   "population": 52926
+  },
+  {
+   "id": "Q167668",
+   "kind": "state_city",
+   "name": {
+    "lv": "Liepāja",
+    "en": "Liepāja",
+    "ru": "Лиепая"
+   },
+   "point": [
+    21.0111,
+    56.5083
+   ],
+   "population": 66746
+  },
+  {
+   "id": "Q731915",
+   "kind": "state_city",
+   "name": {
+    "lv": "Ogre",
+    "en": "Ogre",
+    "ru": "Огре"
+   },
+   "point": [
+    24.6047,
+    56.8169
+   ],
+   "population": 22499
+  },
+  {
+   "id": "Q180379",
+   "kind": "state_city",
+   "name": {
+    "lv": "Rēzekne",
+    "en": "Rēzekne",
+    "ru": "Резекне"
+   },
+   "point": [
+    27.3308,
+    56.5067
+   ],
+   "population": 25978
+  },
+  {
+   "id": "Q1773",
+   "kind": "state_city",
+   "name": {
+    "lv": "Rīga",
+    "en": "Riga",
+    "ru": "Рига"
+   },
+   "point": [
+    24.1069,
+    56.9475
+   ],
+   "population": 588911
+  },
+  {
+   "id": "Q108037",
+   "kind": "state_city",
+   "name": {
+    "lv": "Valmiera",
+    "en": "Valmiera",
+    "ru": "Валмиера"
+   },
+   "point": [
+    25.4231,
+    57.5381
+   ],
+   "population": 22746
+  },
+  {
+   "id": "Q104036",
+   "kind": "state_city",
+   "name": {
+    "lv": "Ventspils",
+    "en": "Ventspils",
+    "ru": "Вентспилс"
+   },
+   "point": [
+    21.5644,
+    57.3897
+   ],
+   "population": 32479
+  },
+  {
+   "id": "Q405931",
+   "kind": "town",
+   "name": {
+    "lv": "Ainaži",
+    "en": "Ainaži",
+    "ru": "Айнажи"
+   },
+   "point": [
+    24.3586,
+    57.8636
+   ],
+   "population": 630
+  },
+  {
+   "id": "Q411715",
+   "kind": "town",
+   "name": {
+    "lv": "Aizkraukle",
+    "en": "Aizkraukle",
+    "ru": "Айзкраукле"
+   },
+   "point": [
+    25.255,
+    56.6008
+   ],
+   "population": 6626
+  },
+  {
+   "id": "Q411723",
+   "kind": "town",
+   "name": {
+    "lv": "Aizpute",
+    "en": "Aizpute",
+    "ru": "Айзпуте"
+   },
+   "point": [
+    21.6017,
+    56.7211
+   ],
+   "population": 3763
+  },
+  {
+   "id": "Q420333",
+   "kind": "town",
+   "name": {
+    "lv": "Aknīste",
+    "en": "Aknīste",
+    "ru": "Акнисте"
+   },
+   "point": [
+    25.7411,
+    56.1622
+   ],
+   "population": 918
+  },
+  {
+   "id": "Q659019",
+   "kind": "town",
+   "name": {
+    "lv": "Aloja",
+    "en": "Aloja",
+    "ru": "Алоя"
+   },
+   "point": [
+    24.8828,
+    57.7669
+   ],
+   "population": 1024
+  },
+  {
+   "id": "Q291333",
+   "kind": "town",
+   "name": {
+    "lv": "Alūksne",
+    "en": "Alūksne",
+    "ru": "Алуксне"
+   },
+   "point": [
+    27.0503,
+    57.4239
+   ],
+   "population": 6104
+  },
+  {
+   "id": "Q618119",
+   "kind": "town",
+   "name": {
+    "lv": "Ape",
+    "en": "Ape",
+    "ru": "Апе"
+   },
+   "point": [
+    26.6928,
+    57.5392
+   ],
+   "population": 753
+  },
+  {
+   "id": "Q758578",
+   "kind": "town",
+   "name": {
+    "lv": "Auce",
+    "en": "Auce",
+    "ru": "Ауце"
+   },
+   "point": [
+    22.8942,
+    56.4611
+   ],
+   "population": 2131
+  },
+  {
+   "id": "Q789351",
+   "kind": "town",
+   "name": {
+    "lv": "Baldone",
+    "en": "Baldone",
+    "ru": "Балдоне"
+   },
+   "point": [
+    24.3908,
+    56.7425
+   ],
+   "population": 3676
+  },
+  {
+   "id": "Q757043",
+   "kind": "town",
+   "name": {
+    "lv": "Baloži",
+    "en": "Baloži",
+    "ru": "Баложи"
+   },
+   "point": [
+    24.1194,
+    56.875
+   ],
+   "population": 6795
+  },
+  {
+   "id": "Q218402",
+   "kind": "town",
+   "name": {
+    "lv": "Balvi",
+    "en": "Balvi",
+    "ru": "Балви"
+   },
+   "point": [
+    27.2667,
+    57.1292
+   ],
+   "population": 5500
+  },
+  {
+   "id": "Q498256",
+   "kind": "town",
+   "name": {
+    "lv": "Bauska",
+    "en": "Bauska",
+    "ru": "Бауска"
+   },
+   "point": [
+    24.1875,
+    56.4067
+   ],
+   "population": 9566
+  },
+  {
+   "id": "Q840836",
+   "kind": "town",
+   "name": {
+    "lv": "Brocēni",
+    "en": "Brocēni",
+    "ru": "Броцены"
+   },
+   "point": [
+    22.5664,
+    56.6833
+   ],
+   "population": 2827
+  },
+  {
+   "id": "Q757050",
+   "kind": "town",
+   "name": {
+    "lv": "Cesvaine",
+    "en": "Cesvaine",
+    "ru": "Цесвайне"
+   },
+   "point": [
+    26.3067,
+    56.9683
+   ],
+   "population": 1163
+  },
+  {
+   "id": "Q107582",
+   "kind": "town",
+   "name": {
+    "lv": "Cēsis",
+    "en": "Cēsis",
+    "ru": "Цесис"
+   },
+   "point": [
+    25.2747,
+    57.3131
+   ],
+   "population": 14899
+  },
+  {
+   "id": "Q757101",
+   "kind": "town",
+   "name": {
+    "lv": "Dagda",
+    "en": "Dagda",
+    "ru": "Дагда"
+   },
+   "point": [
+    27.5369,
+    56.0947
+   ],
+   "population": 1756
+  },
+  {
+   "id": "Q729447",
+   "kind": "town",
+   "name": {
+    "lv": "Dobele",
+    "en": "Dobele",
+    "ru": "Добеле"
+   },
+   "point": [
+    23.2811,
+    56.6258
+   ],
+   "population": 8429
+  },
+  {
+   "id": "Q840801",
+   "kind": "town",
+   "name": {
+    "lv": "Durbe",
+    "en": "Durbe",
+    "ru": "Дурбе"
+   },
+   "point": [
+    21.3689,
+    56.5883
+   ],
+   "population": 475
+  },
+  {
+   "id": "Q757049",
+   "kind": "town",
+   "name": {
+    "lv": "Grobiņa",
+    "en": "Grobiņa",
+    "ru": "Гробиня"
+   },
+   "point": [
+    21.1675,
+    56.5375
+   ],
+   "population": 3686
+  },
+  {
+   "id": "Q753010",
+   "kind": "town",
+   "name": {
+    "lv": "Gulbene",
+    "en": "Gulbene",
+    "ru": "Гулбене"
+   },
+   "point": [
+    26.7564,
+    57.175
+   ],
+   "population": 6683
+  },
+  {
+   "id": "Q1023764",
+   "kind": "town",
+   "name": {
+    "lv": "Iecava",
+    "en": "Iecava",
+    "ru": "Иецава"
+   },
+   "point": [
+    24.2,
+    56.6
+   ],
+   "population": 5286
+  },
+  {
+   "id": "Q753029",
+   "kind": "town",
+   "name": {
+    "lv": "Ikšķile",
+    "en": "Ikšķile",
+    "ru": "Икшкиле"
+   },
+   "point": [
+    24.4964,
+    56.8367
+   ],
+   "population": 7412
+  },
+  {
+   "id": "Q580373",
+   "kind": "town",
+   "name": {
+    "lv": "Ilūkste",
+    "en": "Ilūkste",
+    "ru": "Илуксте"
+   },
+   "point": [
+    26.2967,
+    55.9781
+   ],
+   "population": 1992
+  },
+  {
+   "id": "Q835771",
+   "kind": "town",
+   "name": {
+    "lv": "Jaunjelgava",
+    "en": "Jaunjelgava",
+    "ru": "Яунелгава"
+   },
+   "point": [
+    25.0814,
+    56.6175
+   ],
+   "population": 1616
+  },
+  {
+   "id": "Q849152",
+   "kind": "town",
+   "name": {
+    "lv": "Kandava",
+    "en": "Kandava",
+    "ru": "Кандава"
+   },
+   "point": [
+    22.7761,
+    57.0364
+   ],
+   "population": 3180
+  },
+  {
+   "id": "Q504681",
+   "kind": "town",
+   "name": {
+    "lv": "Koknese",
+    "en": "Koknese",
+    "ru": "Кокнесе"
+   },
+   "point": [
+    25.4333,
+    56.65
+   ],
+   "population": 2328
+  },
+  {
+   "id": "Q638592",
+   "kind": "town",
+   "name": {
+    "lv": "Krāslava",
+    "en": "Krāslava",
+    "ru": "Краслава"
+   },
+   "point": [
+    27.1644,
+    55.8956
+   ],
+   "population": 6678
+  },
+  {
+   "id": "Q155281",
+   "kind": "town",
+   "name": {
+    "lv": "Kuldīga",
+    "en": "Kuldīga",
+    "ru": "Кулдига"
+   },
+   "point": [
+    21.97,
+    56.9672
+   ],
+   "population": 9855
+  },
+  {
+   "id": "Q849147",
+   "kind": "town",
+   "name": {
+    "lv": "Kārsava",
+    "en": "Kārsava",
+    "ru": "Карсава"
+   },
+   "point": [
+    27.6739,
+    56.7867
+   ],
+   "population": 1799
+  },
+  {
+   "id": "Q597346",
+   "kind": "town",
+   "name": {
+    "lv": "Lielvārde",
+    "en": "Lielvārde",
+    "ru": "Лиелварде"
+   },
+   "point": [
+    24.8106,
+    56.7175
+   ],
+   "population": 5866
+  },
+  {
+   "id": "Q166684",
+   "kind": "town",
+   "name": {
+    "lv": "Limbaži",
+    "en": "Limbaži",
+    "ru": "Лимбажи"
+   },
+   "point": [
+    24.7131,
+    57.5147
+   ],
+   "population": 6410
+  },
+  {
+   "id": "Q844477",
+   "kind": "town",
+   "name": {
+    "lv": "Lubāna",
+    "en": "Lubāna",
+    "ru": "Лубана"
+   },
+   "point": [
+    26.7228,
+    56.9017
+   ],
+   "population": 1410
+  },
+  {
+   "id": "Q744259",
+   "kind": "town",
+   "name": {
+    "lv": "Ludza",
+    "en": "Ludza",
+    "ru": "Лудза"
+   },
+   "point": [
+    27.7211,
+    56.5439
+   ],
+   "population": 7054
+  },
+  {
+   "id": "Q853761",
+   "kind": "town",
+   "name": {
+    "lv": "Līgatne",
+    "en": "Līgatne",
+    "ru": "Лигатне"
+   },
+   "point": [
+    25.0397,
+    57.2336
+   ],
+   "population": 1014
+  },
+  {
+   "id": "Q849156",
+   "kind": "town",
+   "name": {
+    "lv": "Līvāni",
+    "en": "Līvāni",
+    "ru": "Ливаны"
+   },
+   "point": [
+    26.1761,
+    56.3539
+   ],
+   "population": 6626
+  },
+  {
+   "id": "Q586048",
+   "kind": "town",
+   "name": {
+    "lv": "Madona",
+    "en": "Madona",
+    "ru": "Мадона"
+   },
+   "point": [
+    26.2206,
+    56.8542
+   ],
+   "population": 6502
+  },
+  {
+   "id": "Q844468",
+   "kind": "town",
+   "name": {
+    "lv": "Mazsalaca",
+    "en": "Mazsalaca",
+    "ru": "Мазсалаца"
+   },
+   "point": [
+    25.05,
+    57.8667
+   ],
+   "population": 1094
+  },
+  {
+   "id": "Q987175",
+   "kind": "town",
+   "name": {
+    "lv": "Mārupe",
+    "en": "Mārupe",
+    "ru": "Марупе"
+   },
+   "point": [
+    24.0575,
+    56.9069
+   ],
+   "population": 17058
+  },
+  {
+   "id": "Q249715",
+   "kind": "town",
+   "name": {
+    "lv": "Olaine",
+    "en": "Olaine",
+    "ru": "Олайне"
+   },
+   "point": [
+    23.9369,
+    56.7844
+   ],
+   "population": 9580
+  },
+  {
+   "id": "Q838491",
+   "kind": "town",
+   "name": {
+    "lv": "Piltene",
+    "en": "Piltene",
+    "ru": "Пилтене"
+   },
+   "point": [
+    21.6761,
+    57.2256
+   ],
+   "population": 809
+  },
+  {
+   "id": "Q858476",
+   "kind": "town",
+   "name": {
+    "lv": "Preiļi",
+    "en": "Preiļi",
+    "ru": "Прейли"
+   },
+   "point": [
+    26.7247,
+    56.2942
+   ],
+   "population": 5724
+  },
+  {
+   "id": "Q908683",
+   "kind": "town",
+   "name": {
+    "lv": "Priekule",
+    "en": "Priekule",
+    "ru": "Приекуле"
+   },
+   "point": [
+    21.5933,
+    56.4472
+   ],
+   "population": 1786
+  },
+  {
+   "id": "Q840717",
+   "kind": "town",
+   "name": {
+    "lv": "Pāvilosta",
+    "en": "Pāvilosta",
+    "ru": "Павилоста"
+   },
+   "point": [
+    21.1842,
+    56.8878
+   ],
+   "population": 851
+  },
+  {
+   "id": "Q567747",
+   "kind": "town",
+   "name": {
+    "lv": "Pļaviņas",
+    "en": "Pļaviņas",
+    "ru": "Плявиняс"
+   },
+   "point": [
+    25.7217,
+    56.6161
+   ],
+   "population": 2835
+  },
+  {
+   "id": "Q765976",
+   "kind": "town",
+   "name": {
+    "lv": "Rūjiena",
+    "en": "Rūjiena",
+    "ru": "Руйиена"
+   },
+   "point": [
+    25.3261,
+    57.8969
+   ],
+   "population": 2565
+  },
+  {
+   "id": "Q650475",
+   "kind": "town",
+   "name": {
+    "lv": "Sabile",
+    "en": "Sabile",
+    "ru": "Сабиле"
+   },
+   "point": [
+    22.5728,
+    57.0458
+   ],
+   "population": 1295
+  },
+  {
+   "id": "Q659665",
+   "kind": "town",
+   "name": {
+    "lv": "Salacgrīva",
+    "en": "Salacgrīva",
+    "ru": "Салацгрива"
+   },
+   "point": [
+    24.3586,
+    57.7494
+   ],
+   "population": 2435
+  },
+  {
+   "id": "Q732986",
+   "kind": "town",
+   "name": {
+    "lv": "Salaspils",
+    "en": "Salaspils",
+    "ru": "Саласпилс"
+   },
+   "point": [
+    24.35,
+    56.8614
+   ],
+   "population": 17817
+  },
+  {
+   "id": "Q744247",
+   "kind": "town",
+   "name": {
+    "lv": "Saldus",
+    "en": "Saldus",
+    "ru": "Салдус"
+   },
+   "point": [
+    22.4936,
+    56.6667
+   ],
+   "population": 9492
+  },
+  {
+   "id": "Q840823",
+   "kind": "town",
+   "name": {
+    "lv": "Saulkrasti",
+    "en": "Saulkrasti",
+    "ru": "Саулкрасты"
+   },
+   "point": [
+    24.4164,
+    57.2636
+   ],
+   "population": 5311
+  },
+  {
+   "id": "Q578527",
+   "kind": "town",
+   "name": {
+    "lv": "Seda",
+    "en": "Seda",
+    "ru": "Седа"
+   },
+   "point": [
+    25.7511,
+    57.6506
+   ],
+   "population": 1121
+  },
+  {
+   "id": "Q465698",
+   "kind": "town",
+   "name": {
+    "lv": "Sigulda",
+    "en": "Sigulda",
+    "ru": "Сигулда"
+   },
+   "point": [
+    24.8544,
+    57.1539
+   ],
+   "population": 14784
+  },
+  {
+   "id": "Q267871",
+   "kind": "town",
+   "name": {
+    "lv": "Skrunda",
+    "en": "Skrunda",
+    "ru": "Скрунда"
+   },
+   "point": [
+    22.0164,
+    56.6756
+   ],
+   "population": 1704
+  },
+  {
+   "id": "Q840806",
+   "kind": "town",
+   "name": {
+    "lv": "Smiltene",
+    "en": "Smiltene",
+    "ru": "Смилтене"
+   },
+   "point": [
+    25.9064,
+    57.4242
+   ],
+   "population": 4994
+  },
+  {
+   "id": "Q844464",
+   "kind": "town",
+   "name": {
+    "lv": "Staicele",
+    "en": "Staicele",
+    "ru": "Стайцеле"
+   },
+   "point": [
+    24.7475,
+    57.8356
+   ],
+   "population": 737
+  },
+  {
+   "id": "Q909654",
+   "kind": "town",
+   "name": {
+    "lv": "Stende",
+    "en": "Stende",
+    "ru": "Стенде"
+   },
+   "point": [
+    22.5347,
+    57.145
+   ],
+   "population": 1483
+  },
+  {
+   "id": "Q851399",
+   "kind": "town",
+   "name": {
+    "lv": "Strenči",
+    "en": "Strenči",
+    "ru": "Стренчи"
+   },
+   "point": [
+    25.685,
+    57.6272
+   ],
+   "population": 968
+  },
+  {
+   "id": "Q60044",
+   "kind": "town",
+   "name": {
+    "lv": "Subate",
+    "en": "Subate",
+    "ru": "Субате"
+   },
+   "point": [
+    25.9056,
+    56.0036
+   ],
+   "population": 504
+  },
+  {
+   "id": "Q520405",
+   "kind": "town",
+   "name": {
+    "lv": "Talsi",
+    "en": "Talsi",
+    "ru": "Талси"
+   },
+   "point": [
+    22.5889,
+    57.2447
+   ],
+   "population": 8637
+  },
+  {
+   "id": "Q636935",
+   "kind": "town",
+   "name": {
+    "lv": "Tukums",
+    "en": "Tukums",
+    "ru": "Тукумс"
+   },
+   "point": [
+    23.1535,
+    56.9688
+   ],
+   "population": 16033
+  },
+  {
+   "id": "Q846341",
+   "kind": "town",
+   "name": {
+    "lv": "Valdemārpils",
+    "en": "Valdemārpils",
+    "ru": "Валдемарпилс"
+   },
+   "point": [
+    22.5919,
+    57.3706
+   ],
+   "population": 1122
+  },
+  {
+   "id": "Q323774",
+   "kind": "town",
+   "name": {
+    "lv": "Valka",
+    "en": "Valka",
+    "ru": "Валка"
+   },
+   "point": [
+    26.0214,
+    57.7753
+   ],
+   "population": 4562
+  },
+  {
+   "id": "Q849832",
+   "kind": "town",
+   "name": {
+    "lv": "Vangaži",
+    "en": "Vangaži",
+    "ru": "Вангажи"
+   },
+   "point": [
+    24.5486,
+    57.0919
+   ],
+   "population": 3049
+  },
+  {
+   "id": "Q849141",
+   "kind": "town",
+   "name": {
+    "lv": "Varakļāni",
+    "en": "Varakļāni",
+    "ru": "Варакляны"
+   },
+   "point": [
+    26.755,
+    56.6078
+   ],
+   "population": 1600
+  },
+  {
+   "id": "Q641220",
+   "kind": "town",
+   "name": {
+    "lv": "Viesīte",
+    "en": "Viesīte",
+    "ru": "Виесите"
+   },
+   "point": [
+    25.5569,
+    56.3453
+   ],
+   "population": 1467
+  },
+  {
+   "id": "Q26441",
+   "kind": "town",
+   "name": {
+    "lv": "Viļaka",
+    "en": "Viļaka",
+    "ru": "Виляка"
+   },
+   "point": [
+    27.6722,
+    57.1842
+   ],
+   "population": 1116
+  },
+  {
+   "id": "Q836513",
+   "kind": "town",
+   "name": {
+    "lv": "Viļāni",
+    "en": "Viļāni",
+    "ru": "Виляны"
+   },
+   "point": [
+    26.9253,
+    56.5528
+   ],
+   "population": 2678
+  },
+  {
+   "id": "Q203375",
+   "kind": "town",
+   "name": {
+    "lv": "Zilupe",
+    "en": "Zilupe",
+    "ru": "Зилупе"
+   },
+   "point": [
+    28.1225,
+    56.3856
+   ],
+   "population": 1163
+  },
+  {
+   "id": "Q336006",
+   "kind": "town",
+   "name": {
+    "lv": "Ādaži",
+    "en": "Ādaži",
+    "ru": "Адажи"
+   },
+   "point": [
+    24.3236,
+    57.0769
+   ],
+   "population": 7683
+  },
+  {
+   "id": "Q344621",
+   "kind": "town",
+   "name": {
+    "lv": "Ķegums",
+    "en": "Ķegums",
+    "ru": "Кегумс"
+   },
+   "point": [
+    24.7214,
+    56.7444
+   ],
+   "population": 2047
+  },
+  {
+   "id": "Q344608",
+   "kind": "town",
+   "name": {
+    "lv": "Ķekava",
+    "en": "Ķekava",
+    "ru": "Кекава"
+   },
+   "point": [
+    24.23,
+    56.8266
+   ],
+   "population": 4967
+  },
+  {
+   "id": "Q1044023",
+   "kind": "village",
+   "name": {
+    "lv": "Carnikava",
+    "en": "Carnikava",
+    "ru": "Царникава"
+   },
+   "point": [
+    24.2833,
+    57.1333
+   ],
+   "population": 5317
+  },
+  {
+   "id": "Q1027053",
+   "kind": "village",
+   "name": {
+    "lv": "Vecumnieki",
+    "en": "Vecumnieki",
+    "ru": "Вецумниеки"
+   },
+   "point": [
+    24.5222,
+    56.6064
+   ],
+   "population": 2027
+  },
+  {
+   "id": "Q15220126",
+   "kind": "village",
+   "name": {
+    "lv": "Zvejniekciems",
+    "en": "Zvejniekciems",
+    "ru": "Звейниекциемс"
+   },
+   "point": [
+    24.4156,
+    57.3169
+   ],
+   "population": 2029
+  },
+  {
+   "id": "Q97229842",
+   "kind": "municipality",
+   "name": {
+    "lv": "Aizkraukles novads",
+    "en": "Aizkraukle Municipality",
+    "ru": "Айзкраукльский край"
+   },
+   "point": [
+    25.3333,
+    56.55
+   ],
+   "population": 27825
+  },
+  {
+   "id": "Q3393445",
+   "kind": "municipality",
+   "name": {
+    "lv": "Alūksnes novads",
+    "en": "Alūksne Municipality",
+    "ru": "Алуксненский край"
+   },
+   "point": [
+    27.1,
+    57.3833
+   ],
+   "population": 12894
+  },
+  {
+   "id": "Q97230083",
+   "kind": "municipality",
+   "name": {
+    "lv": "Augšdaugavas novads",
+    "en": "Augšdaugava Municipality",
+    "ru": "Аугшдаугавский край"
+   },
+   "point": [
+    26.5,
+    55.9167
+   ],
+   "population": 23443
+  },
+  {
+   "id": "Q97230143",
+   "kind": "municipality",
+   "name": {
+    "lv": "Balvu novads",
+    "en": "Balvi Municipality",
+    "ru": "Балвский край"
+   },
+   "point": [
+    27.4167,
+    57.0833
+   ],
+   "population": 17163
+  },
+  {
+   "id": "Q97230156",
+   "kind": "municipality",
+   "name": {
+    "lv": "Bauskas novads",
+    "en": "Bauska Municipality",
+    "ru": "Бауский край"
+   },
+   "point": [
+    24.3333,
+    56.5
+   ],
+   "population": 40006
+  },
+  {
+   "id": "Q97230394",
+   "kind": "municipality",
+   "name": {
+    "lv": "Cēsu novads",
+    "en": "Cēsis Municipality",
+    "ru": "Цесисский край"
+   },
+   "point": [
+    25.3931,
+    57.2042
+   ],
+   "population": 40963
+  },
+  {
+   "id": "Q97230452",
+   "kind": "municipality",
+   "name": {
+    "lv": "Dienvidkurzemes novads",
+    "en": "South Kurzeme Municipality",
+    "ru": "Южно-Курземский край"
+   },
+   "point": [
+    21.15,
+    56.55
+   ],
+   "population": 32450
+  },
+  {
+   "id": "Q97230466",
+   "kind": "municipality",
+   "name": {
+    "lv": "Dobeles novads",
+    "en": "Dobele Municipality",
+    "ru": "Добельский край"
+   },
+   "point": [
+    23.1667,
+    56.5833
+   ],
+   "population": 27100
+  },
+  {
+   "id": "Q209187",
+   "kind": "municipality",
+   "name": {
+    "lv": "Gulbenes novads",
+    "en": "Gulbene Municipality",
+    "ru": "Гулбенский край"
+   },
+   "point": [
+    26.7639,
+    57.1819
+   ],
+   "population": 18215
+  },
+  {
+   "id": "Q97231093",
+   "kind": "municipality",
+   "name": {
+    "lv": "Jelgavas novads",
+    "en": "Jelgava Municipality",
+    "ru": "Елгавский край"
+   },
+   "point": [
+    23.6667,
+    56.5833
+   ],
+   "population": 31718
+  },
+  {
+   "id": "Q97231194",
+   "kind": "municipality",
+   "name": {
+    "lv": "Jēkabpils novads",
+    "en": "Jēkabpils Municipality",
+    "ru": "Екабпилсский край"
+   },
+   "point": [
+    25.8364,
+    56.3756
+   ],
+   "population": 38134
+  },
+  {
+   "id": "Q97231555",
+   "kind": "municipality",
+   "name": {
+    "lv": "Krāslavas novads",
+    "en": "Krāslava Municipality",
+    "ru": "Краславский край"
+   },
+   "point": [
+    27.4167,
+    56.0
+   ],
+   "population": 19040
+  },
+  {
+   "id": "Q97231583",
+   "kind": "municipality",
+   "name": {
+    "lv": "Kuldīgas novads",
+    "en": "Kuldīga Municipality",
+    "ru": "Кулдигский край"
+   },
+   "point": [
+    22.0,
+    56.8333
+   ],
+   "population": 26386
+  },
+  {
+   "id": "Q97231916",
+   "kind": "municipality",
+   "name": {
+    "lv": "Limbažu novads",
+    "en": "Limbaži Municipality",
+    "ru": "Лимбажский край"
+   },
+   "point": [
+    24.75,
+    57.6667
+   ],
+   "population": 27276
+  },
+  {
+   "id": "Q97231943",
+   "kind": "municipality",
+   "name": {
+    "lv": "Ludzas novads",
+    "en": "Ludza Municipality",
+    "ru": "Лудзенский край"
+   },
+   "point": [
+    27.8333,
+    56.5333
+   ],
+   "population": 19659
+  },
+  {
+   "id": "Q2277489",
+   "kind": "municipality",
+   "name": {
+    "lv": "Līvānu novads",
+    "en": "Līvāni Municipality",
+    "ru": "Ливанский край"
+   },
+   "point": [
+    26.3333,
+    56.3667
+   ],
+   "population": 9897
+  },
+  {
+   "id": "Q97231990",
+   "kind": "municipality",
+   "name": {
+    "lv": "Madonas novads",
+    "en": "Madona Municipality",
+    "ru": "Мадонский край"
+   },
+   "point": [
+    26.25,
+    56.8667
+   ],
+   "population": 29466
+  },
+  {
+   "id": "Q97232200",
+   "kind": "municipality",
+   "name": {
+    "lv": "Mārupes novads",
+    "en": "Mārupe Municipality",
+    "ru": "Марупский край"
+   },
+   "point": [
+    23.8333,
+    56.9167
+   ],
+   "population": 38132
+  },
+  {
+   "id": "Q97232220",
+   "kind": "municipality",
+   "name": {
+    "lv": "Ogres novads",
+    "en": "Ogre Municipality",
+    "ru": "Огрский край"
+   },
+   "point": [
+    24.8978,
+    56.7961
+   ],
+   "population": 57165
+  },
+  {
+   "id": "Q2451375",
+   "kind": "municipality",
+   "name": {
+    "lv": "Olaines novads",
+    "en": "Olaine Municipality",
+    "ru": "Олайнский край"
+   },
+   "point": [
+    24.0019,
+    56.7722
+   ],
+   "population": 21062
+  },
+  {
+   "id": "Q97232413",
+   "kind": "municipality",
+   "name": {
+    "lv": "Preiļu novads",
+    "en": "Preiļi Municipality",
+    "ru": "Прейльский край"
+   },
+   "point": [
+    26.75,
+    56.3333
+   ],
+   "population": 15238
+  },
+  {
+   "id": "Q97232560",
+   "kind": "municipality",
+   "name": {
+    "lv": "Ropažu novads",
+    "en": "Ropaži Municipality",
+    "ru": "Ропажский край"
+   },
+   "point": [
+    24.5,
+    57.0
+   ],
+   "population": 35540
+  },
+  {
+   "id": "Q97232589",
+   "kind": "municipality",
+   "name": {
+    "lv": "Rēzeknes novads",
+    "en": "Rēzekne Municipality",
+    "ru": "Резекненский край"
+   },
+   "point": [
+    27.25,
+    56.5
+   ],
+   "population": 27268
+  },
+  {
+   "id": "Q2140753",
+   "kind": "municipality",
+   "name": {
+    "lv": "Salaspils novads",
+    "en": "Salaspils Municipality",
+    "ru": "Саласпилсский край"
+   },
+   "point": [
+    24.3506,
+    56.8517
+   ],
+   "population": 23915
+  },
+  {
+   "id": "Q97232673",
+   "kind": "municipality",
+   "name": {
+    "lv": "Saldus novads",
+    "en": "Saldus Municipality",
+    "ru": "Салдусский край"
+   },
+   "point": [
+    22.5,
+    56.6667
+   ],
+   "population": 26192
+  },
+  {
+   "id": "Q97232692",
+   "kind": "municipality",
+   "name": {
+    "lv": "Saulkrastu novads",
+    "en": "Saulkrasti Municipality",
+    "ru": "Саулкрастский край"
+   },
+   "point": [
+    24.5,
+    57.25
+   ],
+   "population": 10113
+  },
+  {
+   "id": "Q97232700",
+   "kind": "municipality",
+   "name": {
+    "lv": "Siguldas novads",
+    "en": "Sigulda Municipality",
+    "ru": "Сигулдский край"
+   },
+   "point": [
+    24.8333,
+    57.1667
+   ],
+   "population": 31546
+  },
+  {
+   "id": "Q97232760",
+   "kind": "municipality",
+   "name": {
+    "lv": "Smiltenes novads",
+    "en": "Smiltene Municipality",
+    "ru": "Смилтенский край"
+   },
+   "point": [
+    26.1667,
+    57.4167
+   ],
+   "population": 17306
+  },
+  {
+   "id": "Q97232890",
+   "kind": "municipality",
+   "name": {
+    "lv": "Talsu novads",
+    "en": "Talsi Municipality",
+    "ru": "Талсинский край"
+   },
+   "point": [
+    22.6667,
+    57.4167
+   ],
+   "population": 34264
+  },
+  {
+   "id": "Q97232977",
+   "kind": "municipality",
+   "name": {
+    "lv": "Tukuma novads",
+    "en": "Tukums Municipality",
+    "ru": "Тукумский край"
+   },
+   "point": [
+    23.0,
+    56.9167
+   ],
+   "population": 42991
+  },
+  {
+   "id": "Q1945263",
+   "kind": "municipality",
+   "name": {
+    "lv": "Valkas novads",
+    "en": "Valka Municipality",
+    "ru": "Валкский край"
+   },
+   "point": [
+    25.9469,
+    57.7678
+   ],
+   "population": 7501
+  },
+  {
+   "id": "Q97233086",
+   "kind": "municipality",
+   "name": {
+    "lv": "Valmieras novads",
+    "en": "Valmiera Municipality",
+    "ru": "Валмиерский край"
+   },
+   "point": [
+    25.45,
+    57.55
+   ],
+   "population": 50324
+  },
+  {
+   "id": "Q1345325",
+   "kind": "municipality",
+   "name": {
+    "lv": "Ventspils novads",
+    "en": "Ventspils Municipality",
+    "ru": "Вентспилсский край"
+   },
+   "point": [
+    21.6333,
+    57.3167
+   ],
+   "population": 10161
+  },
+  {
+   "id": "Q97233421",
+   "kind": "municipality",
+   "name": {
+    "lv": "Ādažu novads",
+    "en": "Ādaži Municipality",
+    "ru": "Адажский край"
+   },
+   "point": [
+    24.3333,
+    57.1167
+   ],
+   "population": 24141
+  },
+  {
+   "id": "Q97233440",
+   "kind": "municipality",
+   "name": {
+    "lv": "Ķekavas novads",
+    "en": "Ķekava Municipality",
+    "ru": "Кекавский край"
+   },
+   "point": [
+    24.2833,
+    56.7833
+   ],
+   "population": 31668
+  },
+  {
+   "id": "Q185072",
+   "kind": "region",
+   "name": {
+    "lv": "Kurzeme",
+    "en": "Courland",
+    "ru": "Курземе"
+   },
+   "point": [
+    22.0,
+    57.0
+   ],
+   "population": null
+  },
+  {
+   "id": "Q208113",
+   "kind": "region",
+   "name": {
+    "lv": "Latgale",
+    "en": "Latgale",
+    "ru": "Латгалия"
+   },
+   "point": [
+    27.0324,
+    56.5225
+   ],
+   "population": null
+  },
+  {
+   "id": "Q913914",
+   "kind": "region",
+   "name": {
+    "lv": "Sēlija",
+    "en": "Selonia",
+    "ru": "Селия"
+   },
+   "point": [
+    26.0,
+    56.0
+   ],
+   "population": null
+  },
+  {
+   "id": "Q745303",
+   "kind": "region",
+   "name": {
+    "lv": "Vidzeme",
+    "en": "Vidzeme",
+    "ru": "Видземе"
+   },
+   "point": [
+    25.5,
+    57.25
+   ],
+   "population": null
+  },
+  {
+   "id": "Q215389",
+   "kind": "region",
+   "name": {
+    "lv": "Zemgale",
+    "en": "Zemgale",
+    "ru": "Земгале"
+   },
+   "point": [
+    23.5,
+    56.6667
+   ],
+   "population": null
+  }
+ ]
+}
