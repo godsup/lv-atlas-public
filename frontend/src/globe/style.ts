@@ -72,7 +72,14 @@ export function imageryLayer(): LayerSpecification {
     id: "imagery",
     type: "raster",
     source: "imagery",
-    paint: { "raster-fade-duration": 150 },
+    paint: {
+      "raster-fade-duration": 150,
+      // A mild lift: satellite mosaics look dark and grey-green on screen, especially from
+      // high up. Kept small so it still reads as a photo, not a painting (M7).
+      "raster-brightness-min": 0.04,
+      "raster-contrast": 0.12,
+      "raster-saturation": 0.18,
+    },
   };
 }
 

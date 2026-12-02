@@ -19,6 +19,7 @@ import type { Bounds, GlobeOptions, GlobeView, MapUiStrings, RegionId } from "./
 import { followLink, navigate, parseRoute, routePath, usePathname } from "./router.ts";
 import { NO_WEATHER_LAYERS, type WeatherLayers } from "./globe/weather.ts";
 import { storiesInView } from "./stories/inView.ts";
+import { usePageMeta } from "./usePageMeta.ts";
 import { useLanguage } from "./useLanguage.ts";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
@@ -44,12 +45,11 @@ export function App() {
   const { t } = useTranslation();
   const route = parseRoute(usePathname());
 
-  useEffect(() => {
-    document.title = t("app.name");
-  }, [t]);
-
   return (
     <div className="app">
+      <a className="skip-link" href="#main">
+        {t("nav.skip")}
+      </a>
       <header className="topbar">
         <div className="brand">
           <h1>
@@ -109,6 +109,8 @@ export function App() {
 function MapPage({ selectedStory }: { selectedStory: string | null }) {
   const { t } = useTranslation();
   const language = useLanguage();
+  // The open story sets its own title (StoryPanel); without one, the site's.
+  usePageMeta(null, undefined, selectedStory === null);
 
   const [capabilities] = useState(detectCapabilities);
   const [view, setView] = useState<GlobeView | null>(null);
@@ -275,7 +277,7 @@ function MapPage({ selectedStory }: { selectedStory: string | null }) {
   }, []);
 
   return (
-    <main className="stage" ref={stageRef}>
+    <main className="stage" id="main" tabIndex={-1} ref={stageRef}>
       {capabilities.webgl2 ? (
         <Globe options={initialOptions} onReady={setView} />
       ) : (

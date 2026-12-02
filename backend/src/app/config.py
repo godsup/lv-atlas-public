@@ -68,6 +68,13 @@ class Settings(BaseSettings):
     weather_refresh_hours: int = Field(default=3, ge=1, le=24)
     open_meteo_api_key: SecretStr | None = None
 
+    # The site's public address, e.g. "https://example.lv", for share previews and the sitemap.
+    # Unset: taken from each request (fine locally; set it in production).
+    public_site_url: str | None = None
+    # Baltic Watch (the owner's monitoring dashboard): a JSON endpoint of signals for the scout.
+    # Unset: the adapter stays a stub that returns nothing.
+    baltic_watch_url: str | None = None
+
     # Admin sign-in. Set the hash with `python -m app.admin password`; until then nobody can
     # sign in.
     admin_username: str = "admin"

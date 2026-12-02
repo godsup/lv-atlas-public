@@ -46,6 +46,8 @@ Before starting work, read [docs/SPEC.md](docs/SPEC.md) (the brief) and [docs/de
   - APIs: `app/api/satire.py` (public, published only) and `app/api/admin_satire.py`.
   - Frontend: `src/components/SatirePage.tsx` and `CaricatureCard.tsx` (the site draws the speech bubble), and `src/admin/SatireAdmin.tsx`.
 - **Weather:** backend `app/weather/openmeteo.py` (grid, fetch, snapshots) and `app/api/weather.py` (cache plus storm cells). Frontend: `src/globe/weather.ts` (pure logic: wind field, wave and storm GeoJSON), `windParticles.ts` (canvas overlay), the layers in `maplibreGlobe.ts`, and `components/WeatherLegend.tsx`. The particle canvas must go in the map container: MapLibre's canvas container has no height.
+- **Sharing and SEO:** `app/api/share.py` (bot pages, cards, sitemap), `app/share/cards.py` (Pillow; needs DejaVu in Docker or Arial on Windows), and the bot matcher in `frontend/Caddyfile`. `src/usePageMeta.ts` sets titles and descriptions per page.
+- **Baltic Watch:** `app/ingest/signals.py` (`BALTIC_WATCH_URL`); signals reach the scout only as untrusted context.
 - **Pitfalls already found:** see docs/decisions.md, "Milestone 1, the globe" (worker URL, `style.load`, MapLibre CSS overriding container position), and "Milestone 2": don't use `map.setPadding`, because the globe's `fitBounds` then picks the wrong zoom.
 
 ## Commands

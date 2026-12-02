@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type Caricature, fetchCaricatures } from "../api/satire.ts";
+import { usePageMeta } from "../usePageMeta.ts";
 import { CaricatureCard } from "./CaricatureCard.tsx";
 
 type State = { kind: "loading" } | { kind: "error" } | { kind: "ready"; list: Caricature[] };
@@ -9,6 +10,7 @@ type State = { kind: "loading" } | { kind: "error" } | { kind: "ready"; list: Ca
 export function SatirePage() {
   const { t } = useTranslation();
   const [state, setState] = useState<State>({ kind: "loading" });
+  usePageMeta(t("satire.title"), t("satire.intro"));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -22,7 +24,7 @@ export function SatirePage() {
   }, []);
 
   return (
-    <main className="page satire-page">
+    <main className="page satire-page" id="main" tabIndex={-1}>
       <h2>{t("satire.title")}</h2>
       <p className="satire-intro">{t("satire.intro")}</p>
       {state.kind === "loading" && <p className="muted">{t("satire.loading")}</p>}

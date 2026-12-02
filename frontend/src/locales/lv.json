@@ -2,7 +2,7 @@
   "app": {
     "name": "lv-atlas",
     "tagline": "Ziņas kartē. Katram apgalvojumam redzams avots.",
-    "status": "Posms M6: vēja, viļņu un vētru slāņi (kartē joprojām tikai izdomāti paraugi)."
+    "status": "Posms M7: noslīpēšana (kartē joprojām tikai izdomāti paraugi)."
   },
   "language": {
     "label": "Valoda",
@@ -60,7 +60,8 @@
     "label": "Sadaļas",
     "map": "Karte",
     "corrections": "Labojumi",
-    "satire": "Satīra"
+    "satire": "Satīra",
+    "skip": "Pāriet uz saturu"
   },
   "stories": {
     "panel": "Ziņas",

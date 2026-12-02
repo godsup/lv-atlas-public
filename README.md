@@ -22,7 +22,7 @@ Every story shows its sources, who said what, and which claims are confirmed and
 | M4 | Agent newsroom | done (idle until an API key is set) |
 | M5 | Satire | done (manual art upload; no image provider yet) |
 | M6 | Weather layers | done (Baltics and Nordics; Open-Meteo, non-commercial) |
-| M7 | Polish | not started |
+| M7 | Polish | done (graphics: more once the owner says what to change) |
 
 ## Layout
 
@@ -185,6 +185,22 @@ uv run python -m app.weather fetch
 ```
 
 Open-Meteo's free API is for **non-commercial use only**. A site with ads or subscriptions needs their paid plan: set `OPEN_METEO_API_KEY`. The credit "Weather data by Open-Meteo.com" (CC BY 4.0) is shown next to the layers.
+
+## Sharing, search and accessibility
+
+- **Link previews:** links to a story, the front page or /satira show a proper card when shared on Facebook, X, Slack, WhatsApp, Telegram, Discord or LinkedIn.
+  - Caddy recognises those bots and hands them a small page with OpenGraph tags from the backend (`app/api/share.py`). People always get the normal site.
+  - Story cards (1200 × 630) are drawn with the headline, place and date. Satīra previews use the latest caricature itself.
+  - Set `PUBLIC_SITE_URL` in production so the links in the cards are right.
+- **Search engines:** `robots.txt` keeps /admin and the API out of the index. `/sitemap.xml` lists published stories; the made-up samples are left out. Each page sets its own title and description.
+- **Accessibility:**
+  - a "Skip to content" link, visible focus on every control, and a live region that announces the story list as it changes;
+  - claim tooltips reachable by keyboard, and reduced motion respected;
+  - the map's pins aren't keyboard targets, but every story in view is in the list next to it.
+
+## Baltic Watch
+
+Set `BALTIC_WATCH_URL` to a JSON endpoint of monitoring signals (format in `backend/src/app/ingest/signals.py`), and the scout gets them as extra context when it picks stories. Signals are treated like any fetched text: validated, size-limited, wrapped as untrusted, and never published as they are. Unset, nothing changes.
 
 ## Esri imagery key
 

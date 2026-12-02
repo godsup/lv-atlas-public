@@ -420,3 +420,25 @@ describe("weather layers", () => {
     expect(weatherCalls()).toBe(1); // cached in the page, not fetched again
   });
 });
+
+describe("page titles and keyboard access", () => {
+  beforeEach(() => respondWith(healthy));
+
+  it("names each page in the tab title and describes the open story", async () => {
+    window.history.pushState(null, "", "/story/riga-story");
+    await renderReady();
+    await screen.findByRole("heading", { name: rigaDetail.headline.lv });
+    expect(document.title).toBe(`${rigaDetail.headline.lv} · ${lv.app.name}`);
+    expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
+      "content",
+      "Dome nolēma. Vecāki iebilst.",
+    );
+  });
+
+  it("offers a skip link to the main content", async () => {
+    await renderReady();
+    const skip = screen.getByRole("link", { name: lv.nav.skip });
+    expect(skip).toHaveAttribute("href", "#main");
+    expect(document.getElementById("main")).not.toBeNull();
+  });
+});

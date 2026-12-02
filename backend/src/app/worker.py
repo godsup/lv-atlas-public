@@ -22,6 +22,7 @@ from app.config import Settings, get_settings
 from app.db import create_db_engine
 from app.ingest.fetch import Fetcher, make_client
 from app.ingest.run import ingest, prune
+from app.ingest.signals import BalticWatchSource
 from app.log import configure_logging
 from app.models import Caricature, WorkerHeartbeat
 from app.newsroom.llm import AnthropicLLM, LLMError
@@ -187,6 +188,7 @@ def main() -> None:
                 page_client, settings.ingest_user_agent, settings.ingest_host_delay_seconds
             ),
             settings=settings,
+            signals=[BalticWatchSource(settings.baltic_watch_url)],
         )
     scheduler = build_scheduler(settings, engine, fetcher, newsroom)
     signal.signal(signal.SIGTERM, _exit_on_sigterm)

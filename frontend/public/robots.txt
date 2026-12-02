@@ -1,0 +1,5 @@
+# The public site may be indexed; the admin area and the API may not.
+# The sitemap is at /sitemap.xml (a Sitemap line here would need the full domain).
+User-agent: *
+Disallow: /admin
+Disallow: /api/

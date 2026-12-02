@@ -2,7 +2,7 @@
   "app": {
     "name": "lv-atlas",
     "tagline": "News on a map. Every claim shows its source.",
-    "status": "Milestone M6: wind, wave and storm layers (the map still shows made-up samples only)."
+    "status": "Milestone M7: polish (the map still shows made-up samples only)."
   },
   "language": {
     "label": "Language",
@@ -60,7 +60,8 @@
     "label": "Sections",
     "map": "Map",
     "corrections": "Corrections",
-    "satire": "Satire"
+    "satire": "Satire",
+    "skip": "Skip to content"
   },
   "stories": {
     "panel": "News",

@@ -10,6 +10,7 @@ import {
 import { type AdminView, followLink, routePath } from "../router.ts";
 import { formatDate, pick } from "../stories/localize.ts";
 import { useLanguage } from "../useLanguage.ts";
+import { usePageMeta } from "../usePageMeta.ts";
 import { CandidatePage } from "./CandidatePage.tsx";
 import { CaricaturePage, CaricaturesPage, CastPage } from "./SatireAdmin.tsx";
 import { CorrectionsAdmin, DashboardPage, SourcesPage, SubmitPage } from "./AdminPages.tsx";
@@ -20,6 +21,7 @@ type Session = { kind: "checking" } | { kind: "signed-out" } | { kind: "signed-i
 export default function AdminApp({ view, id }: { view: AdminView; id: number | null }) {
   const { t } = useTranslation();
   const [session, setSession] = useState<Session>({ kind: "checking" });
+  usePageMeta(t("admin.nav"));
 
   useEffect(() => {
     let live = true;
@@ -34,10 +36,15 @@ export default function AdminApp({ view, id }: { view: AdminView; id: number | n
 
   const signedOut = useCallback(() => setSession({ kind: "signed-out" }), []);
 
-  if (session.kind === "checking") return <main className="admin muted">{t("admin.loading")}</main>;
+  if (session.kind === "checking")
+    return (
+      <main className="admin muted" id="main" tabIndex={-1}>
+        {t("admin.loading")}
+      </main>
+    );
   if (session.kind === "signed-out") {
     return (
-      <main className="admin">
+      <main className="admin" id="main" tabIndex={-1}>
         <LoginForm onSignedIn={(user) => setSession({ kind: "signed-in", user })} />
       </main>
     );
@@ -54,7 +61,7 @@ export default function AdminApp({ view, id }: { view: AdminView; id: number | n
   );
 
   return (
-    <main className="admin">
+    <main className="admin" id="main" tabIndex={-1}>
       <nav className="admin-nav" aria-label={t("admin.nav")}>
         {link("queue", t("admin.queue"))}
         {link("submit", t("admin.submit"))}

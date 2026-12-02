@@ -64,6 +64,9 @@ a {
 
 button:focus-visible,
 input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+main:focus-visible,
 summary:focus-visible,
 a:focus-visible,
 .sentence:focus-visible {
@@ -1110,4 +1113,40 @@ button[aria-pressed="true"] {
 .swatch-storm {
   background: rgb(255 59 48 / 45%);
   border: 2px dashed #ff3b30;
+}
+
+/* --- Accessibility (M7) ---------------------------------------------------------------------- */
+
+.skip-link {
+  position: absolute;
+  top: -3rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 0.75rem;
+  background: var(--accent);
+  color: #0b1220;
+  border-radius: 0 0 0.35rem 0.35rem;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+main:focus {
+  outline: none;
+}
+
+main:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

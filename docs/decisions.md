@@ -3,6 +3,42 @@
 Decisions that change or sharpen the brief ([SPEC.md](SPEC.md)), newest first. Each entry says
 what was decided, why, and what follows from it.
 
+## 2026-12-02: Milestone 7, polish
+
+### Link previews without server-side rendering
+- **How:** as planned at M0. Caddy matches share bots by user agent (Facebook, X, Slack, LinkedIn, Discord, WhatsApp, Telegram, Pinterest, Reddit, Mastodon, Bluesky and a few others) on `/`, `/story/*` and `/satira`. It sends them to `app/api/share.py`, which returns a small HTML page with OpenGraph and Twitter card tags. People always get the app.
+- **The content is the same** headline and summary the app shows, so this isn't cloaking. Search engines aren't on the bot list: they get the app, which sets its own title and description per page.
+- **Story cards:** 1200 × 630 PNGs drawn with Pillow, with the brand, the headline (up to four lines), the place and date, and the AI label. Samples are marked "Paraugs". Cards are cached in memory by their text, so a changed headline gets a new card.
+  - Pillow's built-in font has no Latvian or Cyrillic letters. The Docker image installs `fonts-dejavu-core` (from Debian); local Windows runs use Arial. Without either, accents are dropped rather than drawn as boxes.
+- **Satīra previews** use the latest published caricature as the image. The real quote is in the description.
+- **Addresses:** `PUBLIC_SITE_URL` sets the absolute addresses. Without it they come from the request (`X-Forwarded-Host`/`Proto`, as Caddy sends).
+- **Sitemap and robots:** `/sitemap.xml` (via Caddy) lists the front page, /satira, /corrections and published non-sample stories. `robots.txt` disallows /admin and /api/. It has no Sitemap line, because that needs the full domain: add it, or submit the sitemap in Search Console, once the domain is known.
+
+### Accessibility and performance
+- **Added:**
+  - a skip link to `#main` (every page's `<main>`);
+  - focus outlines on selects, text areas and the main region;
+  - per-page titles and descriptions;
+  - a `prefers-reduced-motion` rule for CSS transitions.
+- **Already in place from earlier milestones:**
+  - the `lang` attribute follows the UI language;
+  - the story list is a polite live region;
+  - claim tooltips are keyboard-reachable; buttons use `aria-pressed`;
+  - images have alt text; nothing moves (water, wind) unless the device allows it or the visitor asks.
+- **Known gap:** map pins are drawn on a canvas and can't be focused. Every story in view is in the list beside the map, which is the keyboard and screen-reader route.
+- **Performance:**
+  - `index.html` preconnects to the tile hosts;
+  - Caddy caches hashed assets for a year (`immutable`) and already compresses with zstd/gzip;
+  - the admin area and MapLibre stay in their own lazily loaded chunks.
+
+### Baltic Watch
+- **Adapter:** `BALTIC_WATCH_URL` turns the M3 stub into an HTTP adapter for a documented JSON format.
+- **Signals are untrusted:** validated (size, fields, dates, coordinates), with only http(s) links kept. They reach the scout as wrapped, untrusted context, not as pickable clusters. One failing source never stops the scout.
+
+### Graphics
+- **Imagery:** a mild lift (brightness floor, contrast, saturation), because the mosaic looked dark and grey-green from high up. The biggest improvement left is the owner's Esri key: much sharper imagery than EOX 2016.
+- **Waiting on the owner:** the owner said the graphics need a lot more work but hasn't said what. Water, relief, colours and layout are all easy to tune once there's a list.
+
 ## 2026-12-02: Milestone 6, weather layers
 
 ### Data: Open-Meteo, cached on the backend

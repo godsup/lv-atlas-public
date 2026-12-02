@@ -7,6 +7,7 @@ published without that human acceptance.
 """
 
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -18,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.config import Settings
 from app.ingest.fetch import Fetcher
+from app.ingest.signals import SignalSource, gather
 from app.models import (
     AgentRun,
     Candidate,
@@ -70,6 +72,8 @@ class Newsroom:
     fetcher: Fetcher
     settings: Settings
     check_addresses: bool = True  # tests turn off DNS checks for their fake sites
+    # Other signals for the scout (Baltic Watch): context only, never a story source.
+    signals: Sequence[SignalSource] = ()
 
 
 # --- Budget and logging -----------------------------------------------------------------------
@@ -185,6 +189,18 @@ def scout(session: Session, newsroom: Newsroom, now: datetime) -> list[Candidate
         )
         for entry in listing
     )
+    signals = gather(newsroom.signals, now - SCOUT_WINDOW)
+    if signals:
+        blocks = [
+            prompts.untrusted(
+                f"signal-{i}", f"{s.title}\n{s.summary}".strip(), kind=s.kind, source=s.source
+            )
+            for i, s in enumerate(signals)
+        ]
+        user += (
+            "\n\nOther signals from our monitoring (context for what matters; they are not "
+            "clusters and can't be picked):\n" + "\n".join(blocks)
+        )
     answer = call_agent(
         session,
         newsroom,

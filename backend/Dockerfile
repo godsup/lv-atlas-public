@@ -13,6 +13,8 @@ ENV PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH"
 WORKDIR /app
 RUN useradd --create-home --uid 10001 app
+# DejaVu Sans draws the share-card images (Latvian and Cyrillic letters included).
+RUN apt-get update     && apt-get install --yes --no-install-recommends fonts-dejavu-core     && rm -rf /var/lib/apt/lists/*
 
 # Development: all dependency groups (pytest, ruff, mypy); compose mounts the source.
 FROM base AS dev

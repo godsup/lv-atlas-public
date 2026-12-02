@@ -4,6 +4,7 @@ import { fetchStory, NotFoundError, type Source, type StoryDetail } from "../api
 import { followLink, routePath } from "../router.ts";
 import { formatDate, pick } from "../stories/localize.ts";
 import { useLanguage } from "../useLanguage.ts";
+import { usePageMeta } from "../usePageMeta.ts";
 import { sourceName } from "../stories/sources.ts";
 import { ExternalLink, SourceLinks } from "./SourceLink.tsx";
 
@@ -18,6 +19,13 @@ export function StoryPanel({ slug }: { slug: string }) {
   const { t } = useTranslation();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const language = useLanguage();
+  const ready = state.kind === "ready" ? state.story : null;
+  usePageMeta(
+    ready ? pick(ready.headline, language) : null,
+    ready ? ready.sentences.map((s) => pick(s.text, language)).join(" ") : undefined,
+    ready !== null,
+  );
 
   useEffect(() => {
     const controller = new AbortController();

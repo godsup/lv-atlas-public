@@ -4,6 +4,7 @@ import { type CorrectionEntry, fetchCorrections } from "../api/stories.ts";
 import { followLink, routePath } from "../router.ts";
 import { formatDate, pick } from "../stories/localize.ts";
 import { useLanguage } from "../useLanguage.ts";
+import { usePageMeta } from "../usePageMeta.ts";
 
 type State =
   { kind: "loading" } | { kind: "error" } | { kind: "ready"; entries: CorrectionEntry[] };
@@ -13,6 +14,7 @@ export function CorrectionsPage() {
   const { t } = useTranslation();
   const language = useLanguage();
   const [state, setState] = useState<State>({ kind: "loading" });
+  usePageMeta(t("corrections.title"));
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -27,7 +29,12 @@ export function CorrectionsPage() {
   }, [attempt]);
 
   return (
-    <main className="page corrections-page" aria-busy={state.kind === "loading"}>
+    <main
+      className="page corrections-page"
+      id="main"
+      tabIndex={-1}
+      aria-busy={state.kind === "loading"}
+    >
       <h2>{t("corrections.title")}</h2>
       <p className="muted">{t("corrections.intro")}</p>
 

@@ -107,6 +107,12 @@ jobs:
           curl --silent --fail http://127.0.0.1:8080/story/paraugs-skolu-apvienosana | grep -q '<div id="root">'
           curl --silent --fail http://127.0.0.1:8080/corrections | grep -q '<div id="root">'
           curl --silent --fail http://127.0.0.1:8080/api/caricatures | grep -q '^\['
+          # Share bots get OpenGraph tags and a card image; people get the app.
+          curl --silent --fail -A 'facebookexternalhit/1.1' http://127.0.0.1:8080/story/paraugs-skolu-apvienosana | grep -q 'property="og:image"'
+          curl --silent --fail http://127.0.0.1:8080/story/paraugs-skolu-apvienosana | grep -q '<div id="root">'
+          curl --silent --fail --output /dev/null http://127.0.0.1:8080/api/share/story/paraugs-skolu-apvienosana/card.png
+          curl --silent --fail http://127.0.0.1:8080/sitemap.xml | grep -q '<urlset'
+          curl --silent --fail http://127.0.0.1:8080/robots.txt | grep -q 'Disallow: /admin'
           # No weather fetched in CI: the endpoint says so rather than failing.
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/weather)" = 404
           curl --silent --fail http://127.0.0.1:8080/satira | grep -q '<div id="root">'
