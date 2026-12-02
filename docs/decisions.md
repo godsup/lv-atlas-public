@@ -3,6 +3,30 @@
 Decisions that change or sharpen the brief ([SPEC.md](SPEC.md)), newest first. Each entry says
 what was decided, why, and what follows from it.
 
+## 2026-12-02: Milestone 6, weather layers
+
+### Data: Open-Meteo, cached on the backend
+- **Sources:** wind (speed, direction, gusts at 10 m) from Open-Meteo's forecast API, and waves (height, direction, period) from its Marine API. Both use the "current" values, a 15-minute step. Checked on 2026-12-02: several coordinates per request work.
+- **Grid:** 1.5° × 1°, 16 × 14 = 224 points over 9–31.5°E and 53–66°N (the Baltics and Nordics). Land points have no waves. The first real fetch gave 224 wind points and 65 sea points.
+- **Refresh:** the worker fetches every 3 hours (`WEATHER_REFRESH_HOURS`) and keeps the last 8 snapshots.
+  - Visitors read only the cache: `/api/weather`, browser-cacheable for 10 minutes.
+  - A failed refresh keeps the last good snapshot. After 12 hours the snapshot is marked stale, and the legend says so.
+  - The browser loads it only when a weather layer is first switched on.
+- **Budget:** Open-Meteo's terms don't say how requests with many coordinates count. Even counted per location, one refresh is 448 calls, about 3,600 a day, under the free tier's 10,000.
+- **Terms:** the free API is non-commercial only (no ads, no subscriptions). That joins open question 1. With a paid plan, `OPEN_METEO_API_KEY` switches to the customer endpoints.
+- **Attribution:** CC BY 4.0, "Weather data by Open-Meteo.com" linked next to the layers, as their licence asks.
+- NOAA GFS was the brief's alternative. It would mean decoding GRIB files on our side, for no gain at this grid size.
+
+### On the globe
+- **Wind:** about 1,500 particles (400 on weak devices) on a 2D canvas over the map, each carried by the wind interpolated between grid points.
+  - Trails fade frame by frame, coloured in Beaufort-like bands.
+  - Particles on the far side of the globe aren't drawn, and trails clear whenever the view moves.
+  - All layers are off by default, so nothing animates unless a visitor asks for it.
+- **Waves:** blurred discs a little over one grid step wide, coloured by height, so the coarse grid doesn't show as squares. Short white lines show where the waves are heading.
+- **Storms:** grid cells with wind of 17.2 m/s or more (gale, Beaufort 8), gusts of 24.5 m/s or more, or waves of 4 m or more. They are computed on the backend and drawn as red dashed cells. The legend says what counts as a storm and when there are none.
+- **Layer order:** weather draws under the story pins and areas, so stories stay readable.
+- **Coverage:** the layers cover only the Baltics and Nordics; zoomed out to the world, the rest has no weather. A global grid can come with the geopolitics beat if wanted.
+
 ## 2026-12-02: Milestone 5, satire
 
 ### The words are always real
@@ -362,7 +386,7 @@ The owner was told these would apply unless they objected, and nobody has object
 
 ## Open questions (as of 2026-11-18)
 
-1. **Commercial use:** ads, subscriptions or a company behind the site? This affects which imagery and data licences fit.
+1. **Commercial use:** ads, subscriptions or a company behind the site? This affects which imagery and data licences fit. Open-Meteo (weather) is free only for non-commercial use too.
 2. **Visual identity:** a logo, colours or fonts to follow. Neutral and dark until then.
 3. **LLM spending cap:** proposed default is a $2/day hard stop.
 4. **Hosting:** proposed default is a small EU VPS (e.g. Hetzner) running Compose with Caddy.

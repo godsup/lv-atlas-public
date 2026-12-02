@@ -2,7 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useTranslation } from "react-i18next";
 import { fetchStories } from "./api/stories.ts";
 import { CorrectionsPage } from "./components/CorrectionsPage.tsx";
-import { GlobeControls, type LocateState } from "./components/GlobeControls.tsx";
+import { fetchWeather, NoWeatherError } from "./api/weather.ts";
+import { GlobeControls, type LocateState, type WeatherState } from "./components/GlobeControls.tsx";
 import { HealthStatus } from "./components/HealthStatus.tsx";
 import { LanguageSwitcher } from "./components/LanguageSwitcher.tsx";
 import { type StoriesState, StoryList } from "./components/StoryList.tsx";
@@ -16,6 +17,7 @@ import { DEFAULT_REGION } from "./globe/regions.ts";
 import { clampRelief, RELIEF } from "./globe/relief.ts";
 import type { Bounds, GlobeOptions, GlobeView, MapUiStrings, RegionId } from "./globe/types.ts";
 import { followLink, navigate, parseRoute, routePath, usePathname } from "./router.ts";
+import { NO_WEATHER_LAYERS, type WeatherLayers } from "./globe/weather.ts";
 import { storiesInView } from "./stories/inView.ts";
 import { useLanguage } from "./useLanguage.ts";
 
@@ -234,6 +236,25 @@ function MapPage({ selectedStory }: { selectedStory: string | null }) {
     setWater(enabled);
     view?.setWaterAnimation(enabled);
   };
+
+  // Weather: fetched from our own cache the first time a layer is switched on, never sooner.
+  const [weatherLayers, setWeatherLayers] = useState<WeatherLayers>(NO_WEATHER_LAYERS);
+  const [weather, setWeather] = useState<WeatherState>({ kind: "idle" });
+  const toggleWeather = (layer: keyof WeatherLayers, enabled: boolean) => {
+    const next = { ...weatherLayers, [layer]: enabled };
+    setWeatherLayers(next);
+    view?.setWeatherLayers(next);
+    if (!enabled || (weather.kind !== "idle" && weather.kind !== "error")) return;
+    setWeather({ kind: "loading" });
+    fetchWeather().then(
+      (data) => {
+        setWeather({ kind: "ready", weather: data });
+        view?.setWeather(data);
+      },
+      (error: unknown) =>
+        setWeather({ kind: error instanceof NoWeatherError ? "missing" : "error" }),
+    );
+  };
   const locateMe = () => {
     setLocate({ kind: "locating" });
     requestLocation().then(
@@ -271,6 +292,9 @@ function MapPage({ selectedStory }: { selectedStory: string | null }) {
           onRelief={changeRelief}
           water={water}
           onWater={toggleWater}
+          weatherLayers={weatherLayers}
+          onWeather={toggleWeather}
+          weather={weather}
           locate={locate}
           onLocate={locateMe}
         />

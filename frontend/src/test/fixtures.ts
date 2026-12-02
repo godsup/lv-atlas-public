@@ -1,4 +1,5 @@
 import type { Health } from "../api/health.ts";
+import type { Weather } from "../api/weather.ts";
 import type { CorrectionEntry, StoryDetail, StorySummary } from "../api/stories.ts";
 
 export const healthy: Health = {
@@ -144,3 +145,16 @@ export const tallinnDetail: StoryDetail = {
 export const corrections: CorrectionEntry[] = [
   { ...rigaDetail.corrections[0]!, story_slug: rigaStory.slug, story_headline: rigaStory.headline },
 ];
+
+export const weatherSnapshot: Weather = {
+  source: "Open-Meteo",
+  attribution: "Weather data by Open-Meteo.com (CC BY 4.0)",
+  attribution_url: "https://open-meteo.com/",
+  fetched_at: "2026-12-02T12:00:00Z",
+  valid_at: "2026-12-02T12:00:00Z",
+  stale: false,
+  grid: { lon0: 20, lat0: 56, dlon: 2, dlat: 1, nx: 2, ny: 2 },
+  wind: { speed: [5, 6, 7, 8], direction: [270, 270, 270, 270], gusts: [8, 9, 10, 11] },
+  waves: { height: [1, null, 2, 3], direction: [270, null, 270, 270], period: [5, null, 6, 7] },
+  storms: [],
+};

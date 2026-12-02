@@ -8,6 +8,7 @@ import i18n from "./i18n.ts";
 import en from "./locales/en.json";
 import lv from "./locales/lv.json";
 import {
+  weatherSnapshot,
   corrections,
   healthy,
   rigaDetail,
@@ -29,6 +30,8 @@ const mocks = vi.hoisted(() => ({
     getVisibleBounds: vi.fn(),
     onViewChange: vi.fn(),
     setStories: vi.fn(),
+    setWeather: vi.fn(),
+    setWeatherLayers: vi.fn(),
     setSelectedStory: vi.fn(),
     focusStory: vi.fn(),
     onStoryClick: vi.fn(),
@@ -56,6 +59,7 @@ function respondWith(health: Health, healthStatus = 200) {
       if (path === "/api/health") return Response.json(health, { status: healthStatus });
       if (path === "/api/stories") return Response.json([rigaStory, tallinnStory]);
       if (path === "/api/corrections") return Response.json(corrections);
+      if (path === "/api/weather") return Response.json(weatherSnapshot);
       const slug = /^\/api\/stories\/(.+)$/.exec(path)?.[1];
       const detail = slug ? details[decodeURIComponent(slug)] : undefined;
       return detail
@@ -386,5 +390,33 @@ describe("system status", () => {
     await renderReady();
 
     expect(await screen.findByText(lv.health.unreachable)).toBeInTheDocument();
+  });
+});
+
+describe("weather layers", () => {
+  beforeEach(() => respondWith(healthy));
+
+  it("loads the weather only when a layer is first switched on, and credits the source", async () => {
+    await renderReady();
+    const fetchMock = vi.mocked(fetch);
+    const weatherCalls = () =>
+      fetchMock.mock.calls.filter(([input]) => String(input).includes("/api/weather")).length;
+    expect(weatherCalls()).toBe(0);
+
+    await userEvent.click(screen.getByRole("checkbox", { name: lv.weather.wind }));
+    expect(await screen.findByRole("link", { name: lv.weather.attribution })).toHaveAttribute(
+      "href",
+      "https://open-meteo.com/",
+    );
+    expect(mocks.view.setWeather).toHaveBeenCalledWith(weatherSnapshot);
+    expect(mocks.view.setWeatherLayers).toHaveBeenLastCalledWith({
+      wind: true,
+      waves: false,
+      storms: false,
+    });
+
+    await userEvent.click(screen.getByRole("checkbox", { name: lv.weather.storms }));
+    expect(screen.getByText(lv.weather.noStorms, { exact: false })).toBeVisible();
+    expect(weatherCalls()).toBe(1); // cached in the page, not fetched again
   });
 });

@@ -62,6 +62,12 @@ class Settings(BaseSettings):
     scout_max_candidates: int = Field(default=2, ge=0)
     scout_min_score: int = Field(default=7, ge=0, le=10)
 
+    # Weather layers (M6), from Open-Meteo. The free API is for non-commercial use only; with
+    # a paid plan set the key (requests then go to the customer endpoint).
+    weather_enabled: bool = True
+    weather_refresh_hours: int = Field(default=3, ge=1, le=24)
+    open_meteo_api_key: SecretStr | None = None
+
     # Admin sign-in. Set the hash with `python -m app.admin password`; until then nobody can
     # sign in.
     admin_username: str = "admin"

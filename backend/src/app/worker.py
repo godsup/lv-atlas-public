@@ -12,6 +12,7 @@ import socket
 from datetime import UTC, datetime, timedelta
 from types import FrameType
 
+import httpx2 as httpx
 from apscheduler.schedulers.blocking import BlockingScheduler
 from sqlalchemy import Engine, func, select
 from sqlalchemy.dialects.postgresql import insert
@@ -27,6 +28,7 @@ from app.newsroom.llm import AnthropicLLM, LLMError
 from app.newsroom.pipeline import Newsroom, advance, run_scout, spent_today
 from app.newsroom.sources import newsroom_client
 from app.satire import caricatures
+from app.weather.openmeteo import refresh as refresh_weather
 
 log = logging.getLogger(__name__)
 
@@ -92,6 +94,12 @@ def satire_step(engine: Engine, newsroom: Newsroom, now: datetime) -> None:
             caricature.updated_at = now
 
 
+def weather_job(engine: Engine, api_key: str | None, user_agent: str) -> None:
+    with httpx.Client(timeout=30, headers={"User-Agent": user_agent}) as client:
+        if refresh_weather(engine, client, datetime.now(UTC), api_key):
+            log.info("weather snapshot stored")
+
+
 def build_scheduler(
     settings: Settings,
     engine: Engine,
@@ -129,6 +137,18 @@ def build_scheduler(
             minute=17,
             args=[engine, settings.ingest_keep_days],
             id="prune",
+            max_instances=1,
+            coalesce=True,
+        )
+    if settings.weather_enabled:
+        key = settings.open_meteo_api_key
+        scheduler.add_job(
+            weather_job,
+            "interval",
+            hours=settings.weather_refresh_hours,
+            args=[engine, key.get_secret_value() if key else None, settings.ingest_user_agent],
+            id="weather",
+            next_run_time=datetime.now(UTC) + timedelta(seconds=30),
             max_instances=1,
             coalesce=True,
         )

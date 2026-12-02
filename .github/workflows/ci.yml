@@ -78,7 +78,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Use the example settings
-        run: cp .env.example .env
+        # CI shouldn't call the weather provider on every run.
+        run: |
+          cp .env.example .env
+          echo "WEATHER_ENABLED=false" >> .env
       - name: Build and start the production-like stack
         run: docker compose -f compose.yaml up --build --detach
       - name: Wait for the API (through Caddy) and a worker heartbeat
@@ -104,6 +107,8 @@ jobs:
           curl --silent --fail http://127.0.0.1:8080/story/paraugs-skolu-apvienosana | grep -q '<div id="root">'
           curl --silent --fail http://127.0.0.1:8080/corrections | grep -q '<div id="root">'
           curl --silent --fail http://127.0.0.1:8080/api/caricatures | grep -q '^\['
+          # No weather fetched in CI: the endpoint says so rather than failing.
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/weather)" = 404
           curl --silent --fail http://127.0.0.1:8080/satira | grep -q '<div id="root">'
           # The admin API refuses requests without a session (and without its header).
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' -H 'X-Requested-With: lv-atlas' http://127.0.0.1:8080/api/admin/me)" = 401

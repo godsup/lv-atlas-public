@@ -2,7 +2,7 @@
   "app": {
     "name": "lv-atlas",
     "tagline": "News on a map. Every claim shows its source.",
-    "status": "Milestone M5: satire with real quotes (the map still shows made-up samples only)."
+    "status": "Milestone M6: wind, wave and storm layers (the map still shows made-up samples only)."
   },
   "language": {
     "label": "Language",
@@ -370,5 +370,22 @@
     "caption": "Real quote: {{politician}}",
     "source": "Source:",
     "story": "The story"
+  },
+  "weather": {
+    "title": "Weather",
+    "wind": "Wind",
+    "waves": "Waves",
+    "storms": "Storms",
+    "loading": "Loading the weather…",
+    "missing": "No weather data yet. The background worker loads it.",
+    "failed": "The weather couldn't be loaded.",
+    "windUnit": "Wind, m/s:",
+    "waveUnit": "Wave height, m:",
+    "stormMeaning": "Storm: wind from 17 m/s, gusts from 25 m/s or waves from 4 m.",
+    "noStorms": "No storms right now.",
+    "validAt": "Data for {{time}}.",
+    "stale": "The data is out of date.",
+    "attribution": "Weather data by Open-Meteo.com",
+    "coverage": "(CC BY 4.0). Baltics and Nordics only."
   }
 }

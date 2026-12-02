@@ -1,4 +1,6 @@
+import type { Weather } from "../api/weather.ts";
 import type { Language } from "../i18n.ts";
+import type { WeatherLayers } from "./weather.ts";
 
 /** [longitude, latitude] in degrees. */
 export type LngLat = [number, number];
@@ -67,6 +69,10 @@ export interface GlobeView {
    */
   focusStory(id: string): void;
   onStoryClick(listener: (id: string) => void): () => void;
+  /** The cached weather snapshot the layers draw from (null: none yet). */
+  setWeather(weather: Weather | null): void;
+  /** Which weather layers show: wind particles, waves, storm areas. All off by default. */
+  setWeatherLayers(layers: WeatherLayers): void;
   onViewChange(listener: (bounds: Bounds) => void): () => void;
   destroy(): void;
 }

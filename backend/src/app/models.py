@@ -625,3 +625,19 @@ class CaricatureReview(Base):
     reason: Mapped[str] = mapped_column(Text)
     reviewer: Mapped[str] = mapped_column(String(100))
     decided_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# --- Weather (M6) -------------------------------------------------------------------------
+
+
+class WeatherSnapshot(Base):
+    """Wind and waves on a grid, as fetched by the worker. Visitors only ever read these."""
+
+    __tablename__ = "weather_snapshots"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    # The time the values are for (the provider's "current" time step).
+    valid_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    source: Mapped[str] = mapped_column(String(100))
+    data: Mapped[dict[str, Any]] = mapped_column(JSONB)

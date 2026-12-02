@@ -2,7 +2,7 @@
   "app": {
     "name": "lv-atlas",
     "tagline": "Ziņas kartē. Katram apgalvojumam redzams avots.",
-    "status": "Posms M5: satīra ar īstiem citātiem (kartē joprojām tikai izdomāti paraugi)."
+    "status": "Posms M6: vēja, viļņu un vētru slāņi (kartē joprojām tikai izdomāti paraugi)."
   },
   "language": {
     "label": "Valoda",
@@ -374,5 +374,22 @@
     "caption": "Īsts citāts: {{politician}}",
     "source": "Avots:",
     "story": "Ziņa"
+  },
+  "weather": {
+    "title": "Laikapstākļi",
+    "wind": "Vējš",
+    "waves": "Viļņi",
+    "storms": "Vētras",
+    "loading": "Ielādē laikapstākļus…",
+    "missing": "Laikapstākļu datu vēl nav. Tos ielādē fona process.",
+    "failed": "Laikapstākļus neizdevās ielādēt.",
+    "windUnit": "Vējš, m/s:",
+    "waveUnit": "Viļņu augstums, m:",
+    "stormMeaning": "Vētra: vējš no 17 m/s, brāzmas no 25 m/s vai viļņi no 4 m.",
+    "noStorms": "Pašlaik vētru nav.",
+    "validAt": "Dati uz {{time}}.",
+    "stale": "Dati ir novecojuši.",
+    "attribution": "Laikapstākļu dati: Open-Meteo.com",
+    "coverage": "(CC BY 4.0). Tikai Baltija un Ziemeļvalstis."
   }
 }

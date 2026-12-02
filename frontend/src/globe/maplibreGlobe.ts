@@ -28,6 +28,8 @@ import {
   STORY_CLUSTER_MAX_ZOOM,
   STORY_LAYERS,
   STORY_SOURCE,
+  WEATHER_LAYERS,
+  WEATHER_SOURCES,
 } from "./style.ts";
 import type {
   Bounds,
@@ -38,6 +40,20 @@ import type {
   StoryPin,
 } from "./types.ts";
 import { createWaterImage, WATER_IMAGE_ID } from "./waterPattern.ts";
+import {
+  NO_WEATHER_LAYERS,
+  stormCells,
+  WAVE_STOPS,
+  waveArrows,
+  wavePoints,
+  windField,
+  type WeatherLayers,
+} from "./weather.ts";
+import { WindParticles } from "./windParticles.ts";
+
+const EMPTY = { type: "FeatureCollection" as const, features: [] };
+/** Particles on the far side of the globe aren't drawn. */
+const VISIBLE_ANGLE = 80;
 
 // MapLibre finds its web worker by renaming its own file name, which breaks as soon as a bundler
 // has moved that file (Vite's dev pre-bundling, the production build). Point it at the worker
@@ -156,6 +172,95 @@ export const createMaplibreGlobe: CreateGlobeView = async (container, options) =
   };
 
   // Story pins: clusters zoom in when clicked, pins report their story.
+  // Weather (M6): GeoJSON layers for waves and storms, under the story pins, hidden until asked
+  // for; wind particles on a canvas, created the first time wind is switched on.
+  for (const id of Object.values(WEATHER_SOURCES))
+    map.addSource(id, { type: "geojson", data: EMPTY });
+  const hidden = { visibility: "none" as const };
+  map.addLayer(
+    {
+      id: WEATHER_LAYERS.waves,
+      type: "circle",
+      source: WEATHER_SOURCES.waves,
+      layout: hidden,
+      paint: {
+        // A little over one grid step across at every zoom, blurred so neighbours blend.
+        "circle-radius": ["interpolate", ["exponential", 2], ["zoom"], 2, 8, 10, 2100],
+        "circle-blur": 1,
+        "circle-opacity": 0.6,
+        "circle-pitch-alignment": "map",
+        "circle-color": [
+          "interpolate",
+          ["linear"],
+          ["get", "height"],
+          ...WAVE_STOPS.flatMap(([height, colour]) => [height, colour]),
+        ],
+      },
+    },
+    STORY_LAYERS.areaFill,
+  );
+  map.addLayer(
+    {
+      id: WEATHER_LAYERS.waveArrows,
+      type: "line",
+      source: WEATHER_SOURCES.waveArrows,
+      layout: { ...hidden, "line-cap": "round" },
+      paint: { "line-color": "#ffffff", "line-opacity": 0.75, "line-width": 1.5 },
+    },
+    STORY_LAYERS.areaFill,
+  );
+  map.addLayer(
+    {
+      id: WEATHER_LAYERS.stormFill,
+      type: "fill",
+      source: WEATHER_SOURCES.storms,
+      layout: hidden,
+      paint: { "fill-color": "#ff3b30", "fill-opacity": 0.28 },
+    },
+    STORY_LAYERS.areaFill,
+  );
+  map.addLayer(
+    {
+      id: WEATHER_LAYERS.stormLine,
+      type: "line",
+      source: WEATHER_SOURCES.storms,
+      layout: hidden,
+      paint: { "line-color": "#ff3b30", "line-width": 2, "line-dasharray": [2, 1] },
+    },
+    STORY_LAYERS.areaFill,
+  );
+  let weatherLayers: WeatherLayers = NO_WEATHER_LAYERS;
+  let wind: ReturnType<typeof windField> | null = null;
+  let particles: WindParticles | null = null;
+  const RAD = Math.PI / 180;
+  const onFarSide = ([lon, lat]: [number, number]) => {
+    const center = map.getCenter();
+    const cos =
+      Math.sin(lat * RAD) * Math.sin(center.lat * RAD) +
+      Math.cos(lat * RAD) * Math.cos(center.lat * RAD) * Math.cos((lon - center.lng) * RAD);
+    return cos < Math.cos(VISIBLE_ANGLE * RAD);
+  };
+  const showWind = () => {
+    if (weatherLayers.wind && !particles) {
+      particles = new WindParticles(
+        {
+          container,
+          project: (point) => (onFarSide(point) ? null : map.project(point)),
+          zoom: () => map.getZoom(),
+          onMove: (listener) => {
+            map.on("move", listener);
+            return () => {
+              map.off("move", listener);
+            };
+          },
+        },
+        options.lite ? 400 : 1500,
+      );
+      particles.setField(wind);
+    }
+    particles?.setRunning(weatherLayers.wind && wind !== null);
+  };
+
   let pins: StoryPin[] = [];
   const storyListeners = new Set<(id: string) => void>();
   const storySource = () => map.getSource<GeoJSONSource>(STORY_SOURCE);
@@ -274,6 +379,30 @@ export const createMaplibreGlobe: CreateGlobeView = async (container, options) =
         duration: duration(),
       });
     },
+    setWeather(weather) {
+      wind = weather ? windField(weather) : null;
+      map
+        .getSource<GeoJSONSource>(WEATHER_SOURCES.waves)
+        ?.setData(weather ? wavePoints(weather) : EMPTY);
+      map
+        .getSource<GeoJSONSource>(WEATHER_SOURCES.waveArrows)
+        ?.setData(weather ? waveArrows(weather) : EMPTY);
+      map
+        .getSource<GeoJSONSource>(WEATHER_SOURCES.storms)
+        ?.setData(weather ? stormCells(weather) : EMPTY);
+      particles?.setField(wind);
+      showWind();
+    },
+    setWeatherLayers(layers) {
+      weatherLayers = layers;
+      const show = (id: string, on: boolean) =>
+        map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+      show(WEATHER_LAYERS.waves, layers.waves);
+      show(WEATHER_LAYERS.waveArrows, layers.waves);
+      show(WEATHER_LAYERS.stormFill, layers.storms);
+      show(WEATHER_LAYERS.stormLine, layers.storms);
+      showWind();
+    },
     onStoryClick(listener) {
       storyListeners.add(listener);
       return () => {
@@ -289,6 +418,7 @@ export const createMaplibreGlobe: CreateGlobeView = async (container, options) =
     },
     destroy() {
       storyListeners.clear();
+      particles?.destroy();
       water.setEnabled(false);
       marker?.remove();
       map.remove();

@@ -86,7 +86,7 @@ def db(engine: Engine) -> Engine:
             text(
                 "TRUNCATE worker_heartbeat, stories, sources, feed_items, feeds, item_clusters,"
                 " outlets, candidates, source_texts, agent_runs, reviews, admin_sessions,"
-                " caricatures, caricature_reviews, cast_members, parties CASCADE"
+                " caricatures, caricature_reviews, cast_members, parties, weather_snapshots CASCADE"
             )
         )
     return engine

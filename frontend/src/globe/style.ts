@@ -22,6 +22,19 @@ export const STORY_LAYERS = {
   pins: "story-pins",
   selectedPin: "story-pin-selected",
 } as const;
+/** Weather layers (M6): sources filled from the cached snapshot, drawn under the story pins. */
+export const WEATHER_SOURCES = {
+  waves: "weather-waves",
+  waveArrows: "weather-wave-arrows",
+  storms: "weather-storms",
+} as const;
+export const WEATHER_LAYERS = {
+  waves: "weather-waves-fill",
+  waveArrows: "weather-wave-arrows",
+  stormFill: "weather-storms-fill",
+  stormLine: "weather-storms-line",
+} as const;
+
 /** Above this zoom, pins never cluster. */
 export const STORY_CLUSTER_MAX_ZOOM = 7;
 const PIN_COLOR = "#ffb347";

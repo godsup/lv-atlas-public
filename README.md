@@ -21,7 +21,7 @@ Every story shows its sources, who said what, and which claims are confirmed and
 | M3 | Ingestion | done (15 feeds; owners to be filled in) |
 | M4 | Agent newsroom | done (idle until an API key is set) |
 | M5 | Satire | done (manual art upload; no image provider yet) |
-| M6 | Weather layers | not started |
+| M6 | Weather layers | done (Baltics and Nordics; Open-Meteo, non-commercial) |
 | M7 | Polish | not started |
 
 ## Layout
@@ -169,6 +169,22 @@ The **/satira** page shows the week's caricature. A politician appears as their 
 - **The quote:** it is re-checked word for word against the fetched source, and the site draws the speech bubble itself, so the art can't change the words.
 - **Labels:** the page always shows "Satīra", the source and, for generated art, "AI-generated image".
 - **Art:** upload PNG, JPEG or WebP, up to 5 MB. There's an interface for an image provider, but none is connected yet: that's the owner's choice (docs/decisions.md, open question 5).
+
+## Weather layers
+
+The map controls have three weather layers, all off until switched on:
+
+- **Wind:** animated particles, coloured by speed.
+- **Waves:** sea coloured by wave height, with short lines for wave direction.
+- **Storms:** areas with gale-force wind (17 m/s), gusts of 25 m/s or more, or waves of 4 m or more.
+
+The worker fetches the data from [Open-Meteo](https://open-meteo.com/) every 3 hours, on a coarse grid over the Baltics and Nordics, and stores it. Visitors read only that cache. To fetch now instead of waiting for the worker, run this from `backend/`:
+
+```
+uv run python -m app.weather fetch
+```
+
+Open-Meteo's free API is for **non-commercial use only**. A site with ads or subscriptions needs their paid plan: set `OPEN_METEO_API_KEY`. The credit "Weather data by Open-Meteo.com" (CC BY 4.0) is shown next to the layers.
 
 ## Esri imagery key
 

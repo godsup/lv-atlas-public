@@ -14,6 +14,7 @@ from app.api.admin_satire import router as admin_satire_router
 from app.api.health import router as health_router
 from app.api.satire import router as satire_router
 from app.api.stories import router as stories_router
+from app.api.weather import router as weather_router
 from app.config import Settings, get_settings
 from app.db import create_db_engine
 from app.log import configure_logging
@@ -44,5 +45,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(stories_router, prefix="/api")
     app.include_router(admin_router, prefix="/api")
     app.include_router(satire_router, prefix="/api")
+    app.include_router(weather_router, prefix="/api")
     app.include_router(admin_satire_router, prefix="/api")
     return app

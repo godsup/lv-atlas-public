@@ -1,8 +1,18 @@
 import { useTranslation } from "react-i18next";
+import type { Weather } from "../api/weather.ts";
+import type { WeatherLayers } from "../globe/weather.ts";
+import { WeatherLegend } from "./WeatherLegend.tsx";
 import type { LocationFailure } from "../globe/geolocation.ts";
 import { REGION_ORDER } from "../globe/regions.ts";
 import { RELIEF } from "../globe/relief.ts";
 import type { RegionId } from "../globe/types.ts";
+
+export type WeatherState =
+  | { kind: "idle" }
+  | { kind: "loading" }
+  | { kind: "missing" }
+  | { kind: "error" }
+  | { kind: "ready"; weather: Weather };
 
 export type LocateState =
   | { kind: "idle" }
@@ -20,6 +30,9 @@ interface GlobeControlsProps {
   onWater: (enabled: boolean) => void;
   locate: LocateState;
   onLocate: () => void;
+  weatherLayers: WeatherLayers;
+  onWeather: (layer: keyof WeatherLayers, enabled: boolean) => void;
+  weather: WeatherState;
 }
 
 export function GlobeControls(props: GlobeControlsProps) {
@@ -79,6 +92,24 @@ export function GlobeControls(props: GlobeControlsProps) {
         />
         <span>{t("globe.water")}</span>
       </label>
+
+      <fieldset className="weather-layers">
+        <legend>{t("weather.title")}</legend>
+        {(["wind", "waves", "storms"] as const).map((layer) => (
+          <label key={layer} className="toggle">
+            <input
+              type="checkbox"
+              checked={props.weatherLayers[layer]}
+              disabled={disabled}
+              onChange={(event) => props.onWeather(layer, event.target.checked)}
+            />
+            <span>{t(`weather.${layer}`)}</span>
+          </label>
+        ))}
+        {Object.values(props.weatherLayers).some(Boolean) && (
+          <WeatherLegend layers={props.weatherLayers} state={props.weather} />
+        )}
+      </fieldset>
 
       <div className="locate">
         <button
