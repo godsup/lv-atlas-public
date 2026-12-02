@@ -5,8 +5,10 @@ nothing downstream parses free text. What a call cost is computed from the token
 returns and the price table below.
 """
 
+import base64
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
 import anthropic
 from pydantic import BaseModel
@@ -59,7 +61,14 @@ class Usage:
 
 class LLM(Protocol):
     def structured[T: BaseModel](
-        self, *, model: str, effort: Effort, system: str, user: str, schema: type[T]
+        self,
+        *,
+        model: str,
+        effort: Effort,
+        system: str,
+        user: str,
+        schema: type[T],
+        images: Sequence[tuple[bytes, str]] = (),
     ) -> tuple[T, Usage]: ...
 
 
@@ -70,9 +79,31 @@ class AnthropicLLM:
         self.client = anthropic.Anthropic(api_key=api_key, timeout=timeout_seconds, max_retries=2)
 
     def structured[T: BaseModel](
-        self, *, model: str, effort: Effort, system: str, user: str, schema: type[T]
+        self,
+        *,
+        model: str,
+        effort: Effort,
+        system: str,
+        user: str,
+        schema: type[T],
+        images: Sequence[tuple[bytes, str]] = (),
     ) -> tuple[T, Usage]:
-        messages: list[anthropic.types.MessageParam] = [{"role": "user", "content": user}]
+        # Images (base64) come first, then the text, as the API recommends.
+        content: list[dict[str, Any]] = [
+            {
+                "type": "image",
+                "source": {
+                    "type": "base64",
+                    "media_type": media_type,
+                    "data": base64.standard_b64encode(data).decode(),
+                },
+            }
+            for data, media_type in images
+        ]
+        content.append({"type": "text", "text": user})
+        messages: list[anthropic.types.MessageParam] = [
+            {"role": "user", "content": content}  # type: ignore[list-item,misc]
+        ]
         try:
             if model in _SERVER_FALLBACK:
                 # If a safety classifier declines, the API retries on a fallback model it picks.

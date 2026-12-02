@@ -17,6 +17,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Integer,
+    LargeBinary,
     MetaData,
     Numeric,
     String,
@@ -450,7 +451,15 @@ candidate_sources = Table(
     Column("source_text_id", ForeignKey("source_texts.id", ondelete="CASCADE"), primary_key=True),
 )
 
-AGENT_ROLES = ("scout", "extractor", "writer", "factchecker", "validators")
+AGENT_ROLES = (
+    "scout",
+    "extractor",
+    "writer",
+    "factchecker",
+    "validators",
+    "caricaturist",  # M5
+    "art_check",  # M5: is an image an illustration, not a photo?
+)
 
 
 class AgentRun(Base):
@@ -462,6 +471,9 @@ class AgentRun(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     candidate_id: Mapped[int | None] = mapped_column(
         ForeignKey("candidates.id", ondelete="CASCADE"), index=True
+    )
+    caricature_id: Mapped[int | None] = mapped_column(
+        ForeignKey("caricatures.id", ondelete="CASCADE"), index=True
     )
     role: Mapped[str] = mapped_column(String(20))
     model: Mapped[str | None] = mapped_column(String(80))
@@ -515,3 +527,101 @@ class AdminSession(Base):
     username: Mapped[str] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+# --- Satire (M5) --------------------------------------------------------------------------
+
+
+class Party(Base):
+    """A political party. Every party should have a cast member; the dashboard shows gaps."""
+
+    __tablename__ = "parties"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(200), unique=True)
+    active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+
+
+class CastMember(Base):
+    """A politician's recurring animal character, chosen for political behaviour, not looks.
+
+    The animal is checked against a blocklist in code (app/satire/blocklist.py). A member
+    without a behaviour rationale can't be drawn.
+    """
+
+    __tablename__ = "cast_members"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    politician: Mapped[str] = mapped_column(String(200), unique=True)
+    party_id: Mapped[int | None] = mapped_column(ForeignKey("parties.id", ondelete="SET NULL"))
+    animal: Mapped[str] = mapped_column(String(200))
+    # A recognisable feature can be the visual hook, but it is never the punchline.
+    visual_hook: Mapped[str] = mapped_column(String(500), server_default="")
+    rationale: Mapped[str] = mapped_column(Text, server_default="")
+    active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+
+    party: Mapped[Party | None] = relationship()
+
+
+CARICATURE_STATUSES = (
+    "requested",  # waiting for the caricature agent to write a brief
+    "needs_art",  # the brief is ready; waiting for an uploaded or generated image
+    "review",  # waiting for a human
+    "published",
+    "declined",
+    "failed",
+)
+IMAGE_ORIGINS = ("uploaded", "generated")
+
+
+class Caricature(Base):
+    """One caricature: a real, verified quote, a cast member and a scene, then the art."""
+
+    __tablename__ = "caricatures"
+    __table_args__ = (
+        CheckConstraint(_one_of("status", CARICATURE_STATUSES), name="status"),
+        CheckConstraint(
+            f"image_origin IS NULL OR {_one_of('image_origin', IMAGE_ORIGINS)}",
+            name="image_origin",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    status: Mapped[str] = mapped_column(String(20), index=True)
+    cast_member_id: Mapped[int | None] = mapped_column(
+        ForeignKey("cast_members.id", ondelete="SET NULL")
+    )
+    # The quote, always taken from a published story: never written by an agent.
+    quote_id: Mapped[int | None] = mapped_column(ForeignKey("quotes.id", ondelete="SET NULL"))
+    # The scene, in English: what the picture shows. The words come only from the quote.
+    scene: Mapped[str] = mapped_column(Text, server_default="")
+    image_origin: Mapped[str | None] = mapped_column(String(20))
+    image_type: Mapped[str | None] = mapped_column(String(40))
+    image: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
+    checks: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    error: Mapped[str | None] = mapped_column(Text)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    cast_member: Mapped[CastMember | None] = relationship()
+    quote: Mapped[Quote | None] = relationship()
+
+
+class CaricatureReview(Base):
+    """A human decision on a caricature, with its required reason."""
+
+    __tablename__ = "caricature_reviews"
+    __table_args__ = (
+        CheckConstraint(_one_of("decision", ("accept", "decline")), name="decision"),
+        CheckConstraint("length(trim(reason)) > 0", name="reason"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    caricature_id: Mapped[int] = mapped_column(
+        ForeignKey("caricatures.id", ondelete="CASCADE"), index=True
+    )
+    decision: Mapped[str] = mapped_column(String(20))
+    reason: Mapped[str] = mapped_column(Text)
+    reviewer: Mapped[str] = mapped_column(String(100))
+    decided_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

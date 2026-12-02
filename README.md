@@ -20,7 +20,7 @@ Every story shows its sources, who said what, and which claims are confirmed and
 | M2 | Stories on the map | done (made-up sample stories) |
 | M3 | Ingestion | done (15 feeds; owners to be filled in) |
 | M4 | Agent newsroom | done (idle until an API key is set) |
-| M5 | Satire | not started |
+| M5 | Satire | done (manual art upload; no image provider yet) |
 | M6 | Weather layers | not started |
 | M7 | Polish | not started |
 
@@ -154,6 +154,21 @@ The admin area has:
 - the source manager, including the primary-document allowlist;
 - the corrections editor;
 - a dashboard with spend, accept rate and decline reasons.
+
+## Satīra (caricatures)
+
+The **/satira** page shows the week's caricature. A politician appears as their recurring animal character, saying a real quote. Only the picture exaggerates.
+
+- **Cast** (/admin/cast): each politician's animal, chosen for political behaviour, with a visual hook and a written rationale.
+  - Rats, pigs, apes, vermin, insects, snakes and other propaganda animals are refused in code (`backend/src/app/satire/blocklist.py`).
+  - A member without a rationale can't be drawn.
+  - The parties list shows which parties still lack a cast member, and how many caricatures each has had.
+- **Caricatures** (/admin/caricatures):
+  - pick a quote from a published story (one whose speaker is in the cast) and describe the scene, or ask the caricature agent for one;
+  - upload the art, then accept or decline with a reason.
+- **The quote:** it is re-checked word for word against the fetched source, and the site draws the speech bubble itself, so the art can't change the words.
+- **Labels:** the page always shows "Satīra", the source and, for generated art, "AI-generated image".
+- **Art:** upload PNG, JPEG or WebP, up to 5 MB. There's an interface for an image provider, but none is connected yet: that's the owner's choice (docs/decisions.md, open question 5).
 
 ## Esri imagery key
 

@@ -85,7 +85,8 @@ def db(engine: Engine) -> Engine:
         conn.execute(
             text(
                 "TRUNCATE worker_heartbeat, stories, sources, feed_items, feeds, item_clusters,"
-                " outlets, candidates, source_texts, agent_runs, reviews, admin_sessions CASCADE"
+                " outlets, candidates, source_texts, agent_runs, reviews, admin_sessions,"
+                " caricatures, caricature_reviews, cast_members, parties CASCADE"
             )
         )
     return engine

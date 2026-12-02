@@ -40,6 +40,11 @@ Before starting work, read [docs/SPEC.md](docs/SPEC.md) (the brief) and [docs/de
   - `llm.py`: the provider wrapper (structured outputs, prices). Tests use `tests/newsroom_helpers.py` (fake web, scripted model): never call the real API in tests.
   - `sources.py`: page fetching. Every redirect hop is checked against private addresses.
   - Admin: `app/api/admin.py`, `app/auth.py` (scrypt hash, DB sessions, `X-Requested-With` header), frontend `src/admin/` (loaded lazily at /admin).
+- **Satire:** `backend/src/app/satire/`.
+  - `blocklist.py`: refused animals, checked on cast members and scenes.
+  - `caricatures.py`: eligible quotes (verified, from published stories), the checks, the caricature agent, art upload and the style check, and decisions.
+  - APIs: `app/api/satire.py` (public, published only) and `app/api/admin_satire.py`.
+  - Frontend: `src/components/SatirePage.tsx` and `CaricatureCard.tsx` (the site draws the speech bubble), and `src/admin/SatireAdmin.tsx`.
 - **Pitfalls already found:** see docs/decisions.md, "Milestone 1, the globe" (worker URL, `style.load`, MapLibre CSS overriding container position), and "Milestone 2": don't use `map.setPadding`, because the globe's `fitBounds` then picks the wrong zoom.
 
 ## Commands

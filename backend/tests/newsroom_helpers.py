@@ -2,7 +2,7 @@
 
 import json
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from typing import Any
 
@@ -275,7 +275,14 @@ class FakeLLM:
         self.fail_next = False
 
     def structured[T: BaseModel](
-        self, *, model: str, effort: str, system: str, user: str, schema: type[T]
+        self,
+        *,
+        model: str,
+        effort: str,
+        system: str,
+        user: str,
+        schema: type[T],
+        images: Sequence[tuple[bytes, str]] = (),
     ) -> tuple[T, Usage]:
         self.calls.append(
             {"schema": schema.__name__, "system": system, "user": user, "model": model}

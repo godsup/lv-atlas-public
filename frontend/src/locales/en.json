@@ -2,7 +2,7 @@
   "app": {
     "name": "lv-atlas",
     "tagline": "News on a map. Every claim shows its source.",
-    "status": "Milestone M4: the AI newsroom with human review (the map still shows made-up samples only)."
+    "status": "Milestone M5: satire with real quotes (the map still shows made-up samples only)."
   },
   "language": {
     "label": "Language",
@@ -59,7 +59,8 @@
   "nav": {
     "label": "Sections",
     "map": "Map",
-    "corrections": "Corrections"
+    "corrections": "Corrections",
+    "satire": "Satire"
   },
   "stories": {
     "panel": "News",
@@ -198,7 +199,9 @@
       "extractor": "Extractor",
       "writer": "Writer",
       "factchecker": "Fact-checker",
-      "validators": "Code checks"
+      "validators": "Code checks",
+      "caricaturist": "Caricaturist",
+      "art_check": "Style check"
     },
     "input": "Input",
     "output": "Output",
@@ -291,6 +294,81 @@
     "items_one": "{{count}} item",
     "items_other": "{{count}} items",
     "correctionCount_one": "{{count}} correction",
-    "correctionCount_other": "{{count}} corrections"
+    "correctionCount_other": "{{count}} corrections",
+    "cast": "Cast",
+    "castNote": "Animals are chosen for political behaviour, not looks. Rats, pigs, apes, insects, parasites and other propaganda animals are blocked in code.",
+    "politician": "Politician",
+    "animal": "Animal",
+    "rationale": "Rationale",
+    "rationaleNote": "Which political behaviour explains this animal? Without it, the member can't be drawn.",
+    "visualHook": "Visual hook",
+    "drawn": "Caricatures",
+    "noParty": "no party set",
+    "inactive": "inactive",
+    "edit": "Edit",
+    "addCast": "Add a cast member",
+    "party": "Party",
+    "activeMember": "Active",
+    "cancel": "Cancel",
+    "blockedAnimal": "Blocked animal: {{groups}}",
+    "parties": "Parties",
+    "partiesNote": "Every party gets a cast member; this shows how many caricatures each has had.",
+    "partiesWithoutCast": "Parties without a cast member: {{parties}}",
+    "castMembers": "Cast members",
+    "caricatures": "Caricatures",
+    "caricaturesNote": "Every caricature needs a real, checked quote from a published story, art and a human decision.",
+    "askAgent": "Ask the agent for an idea",
+    "newCaricature": "New caricature by hand",
+    "newCaricatureNote": "Pick a quote from the last two weeks whose speaker is in the cast, and describe the scene.",
+    "noCastQuotes": "No suitable quote: no cast member with a rationale is quoted in a published story.",
+    "scene": "Scene (in English, for the art)",
+    "sceneNote": "Describe the picture only. No invented words, signs or quotes: the only words are the real quote, which the site adds.",
+    "createCaricature": "Create",
+    "backToCaricatures": "← Back to caricatures",
+    "agentReason": "The agent's reasoning:",
+    "artCheck": "Style check: {{verdict}}.",
+    "artPhoto": "looks like a photo",
+    "artDrawing": "an illustration",
+    "imagePrompt": "Image prompt (style enforced in code)",
+    "art": "Art",
+    "artNote": "Upload finished art (PNG, JPEG or WebP, up to 5 MB). The site adds the speech bubble, so the image must have no text.",
+    "uploadArt": "Upload art",
+    "publishCaricature": "Accept and publish",
+    "caricatureStatus": {
+      "requested": "Waiting for the agent",
+      "needs_art": "Needs art",
+      "review": "Awaiting review",
+      "published": "Published",
+      "declined": "Declined",
+      "failed": "Failed"
+    },
+    "satireRule": {
+      "no-quote": "No quote",
+      "quote-not-verified": "Quote not found verbatim in a published story",
+      "no-cast-member": "No cast member",
+      "blocked-animal": "Blocked animal",
+      "no-rationale": "No rationale for the animal (political behaviour)",
+      "cast-inactive": "Cast member inactive",
+      "speaker-mismatch": "The quote's speaker isn't this cast member",
+      "empty-scene": "No scene",
+      "words-in-scene": "No quoted words in the scene: the only words are the real quote",
+      "no-image": "No art",
+      "photorealistic": "The generated image looks like a photo: it must be an illustration"
+    },
+    "balance": "Caricatures by party"
+  },
+  "satire": {
+    "title": "Satire",
+    "label": "Satire",
+    "intro": "Caricatures, kept apart from the news. Only the picture exaggerates: the words in the speech bubble are a real quote, with its source below.",
+    "loading": "Loading caricatures…",
+    "failed": "The caricatures couldn't be loaded.",
+    "empty": "No caricatures yet.",
+    "aiImage": "AI-generated image",
+    "imageAlt": "Caricature: {{politician}} as a {{animal}}",
+    "noImage": "No art yet",
+    "caption": "Real quote: {{politician}}",
+    "source": "Source:",
+    "story": "The story"
   }
 }

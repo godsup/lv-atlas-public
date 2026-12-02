@@ -917,3 +917,141 @@ button[aria-pressed="true"] {
   background: var(--accent);
   border-radius: 0.3rem;
 }
+
+/* --- Satīra (M5): its own look, so nobody mistakes it for news ----------------------------- */
+
+.satire-page {
+  --paper: #f4ecd8;
+  --ink: #23201b;
+  overflow: auto;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.satire-page h2 {
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.satire-intro {
+  max-width: 40rem;
+  font-style: italic;
+}
+
+.satire-page .muted {
+  color: #6b6253;
+}
+
+.satire-page a {
+  color: #8a2b0e;
+}
+
+.caricature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  gap: 2rem;
+}
+
+.caricature {
+  margin: 0;
+  background: #fffaf0;
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 0.75rem;
+}
+
+.caricature-labels {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+}
+
+.tag-satire {
+  background: #8a2b0e;
+  border-color: #8a2b0e;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.satire-page .tag-ai {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.caricature-frame {
+  position: relative;
+}
+
+.caricature-frame img,
+.caricature-placeholder {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: #e4d8bd;
+}
+
+.caricature-placeholder {
+  display: grid;
+  place-items: center;
+  color: #6b6253;
+}
+
+/* The speech bubble is the site's own: the real quote, never part of the image. */
+.speech-bubble {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  max-width: 70%;
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  background: #fff;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 1.2rem;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -0.75rem;
+  left: 2rem;
+  border-width: 0.75rem 0.6rem 0;
+  border-style: solid;
+  border-color: var(--ink) transparent transparent;
+}
+
+.caricature figcaption p {
+  margin: 0.4rem 0 0;
+}
+
+.satire-preview {
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+
+.admin .quote-choice {
+  flex-direction: row;
+}
+
+.admin textarea.wide {
+  width: 100%;
+}
+
+.admin-prompt {
+  white-space: pre-wrap;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 0.5rem;
+}
+
+.cast-form {
+  max-width: 36rem;
+  margin-top: 1rem;
+}

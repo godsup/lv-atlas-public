@@ -13,18 +13,20 @@ from datetime import UTC, datetime, timedelta
 from types import FrameType
 
 from apscheduler.schedulers.blocking import BlockingScheduler
-from sqlalchemy import Engine, func
+from sqlalchemy import Engine, func, select
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
 from app.db import create_db_engine
 from app.ingest.fetch import Fetcher, make_client
 from app.ingest.run import ingest, prune
 from app.log import configure_logging
-from app.models import WorkerHeartbeat
-from app.newsroom.llm import AnthropicLLM
-from app.newsroom.pipeline import Newsroom, advance, run_scout
+from app.models import Caricature, WorkerHeartbeat
+from app.newsroom.llm import AnthropicLLM, LLMError
+from app.newsroom.pipeline import Newsroom, advance, run_scout, spent_today
 from app.newsroom.sources import newsroom_client
+from app.satire import caricatures
 
 log = logging.getLogger(__name__)
 
@@ -59,6 +61,35 @@ def newsroom_job(engine: Engine, newsroom: Newsroom) -> None:
     steps = advance(engine, newsroom, now)
     if steps:
         log.info("newsroom: %d steps taken", steps)
+    satire_step(engine, newsroom, now)
+
+
+def satire_step(engine: Engine, newsroom: Newsroom, now: datetime) -> None:
+    """One caricature brief a week, plus any the editor asked for."""
+    with Session(engine) as session, session.begin():
+        if not caricatures.week_has_caricature(session, now):
+            session.add(Caricature(status="requested", created_at=now, updated_at=now))
+    with Session(engine) as session:
+        waiting = session.scalars(
+            select(Caricature.id).where(Caricature.status == "requested").limit(2)
+        ).all()
+    for caricature_id in waiting:
+        with Session(engine) as session, session.begin():
+            caricature = session.get_one(Caricature, caricature_id)
+            left = newsroom.settings.llm_daily_budget_usd - spent_today(session, now)
+            try:
+                caricatures.propose(
+                    session,
+                    newsroom.llm,
+                    newsroom.settings.model_writer,
+                    caricature,
+                    now,
+                    budget_left=left,
+                )
+            except (LLMError, caricatures.CaricatureError) as error:
+                log.info("caricature %s waits: %s", caricature_id, error)
+                caricature.error = str(error)[:2000]
+            caricature.updated_at = now
 
 
 def build_scheduler(

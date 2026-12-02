@@ -3,6 +3,37 @@
 Decisions that change or sharpen the brief ([SPEC.md](SPEC.md)), newest first. Each entry says
 what was decided, why, and what follows from it.
 
+## 2026-12-02: Milestone 5, satire
+
+### The words are always real
+- **Quotes only from published stories.** A caricature's quote must be a quote from a published, non-sample story. It is re-checked word for word against the source text we fetched, when offered, again before publishing, and on accept. If the stored source text no longer contains it, the caricature can't be published.
+- **The agent picks a quote by id and writes only the scene.** It never writes words: a quote id it wasn't offered fails, and the scene may not contain quoted words. When no cast member was quoted in the last two weeks, the agent isn't asked at all, which costs nothing.
+- **The site draws the speech bubble**, with the exact quote and its language tag, on top of the image. An image model is told to draw no text at all, so the art can't alter or add words.
+- **The caption is written by code:** "Real quote: name · date", then the source and a link to the story. The English page shows our translation beneath the original.
+
+### The cast
+- **Fields:** an admin-editable table with politician, party, animal, visual hook and rationale. A member without a rationale (why this animal, politically) can't be drawn.
+- **Kulbergs is seeded** as a sphynx cat in a sharp suit, from the brief. His party and rationale are left empty. Parties after the October 2026 election, and the rationale, come from the owner; the assistant doesn't characterise real politicians on its own.
+- **Blocklist** (`satire/blocklist.py`), checked in English, Latvian and Russian on the animal, the visual hook and every scene:
+  - rats and mice; pigs and boars; apes and monkeys;
+  - vermin and parasites (lice, fleas, ticks, leeches, worms); insects and cockroaches;
+  - snakes, hyenas and jackals; spiders.
+- **How matching works:** stems catch case endings (žurkām, mežacūkas). Ordinary look-alikes are tested to pass: peļņa (profit), pelēks (grey), dēls (son), ratio, ticket. When in doubt, an animal goes on the list.
+- **Party balance:** the cast page lists parties without a cast member. The cast page and the dashboard show published caricatures per party.
+
+### Art
+- **Upload first.** PNG, JPEG or WebP, up to 5 MB, recognised by their first bytes. SVG is refused because it can carry scripts.
+- **Storage:** images live in the database, so there's no extra volume or file server. They're served with `nosniff` and a no-script content security policy, and only once published. Drafts are fetched with the admin header.
+- **Image providers plug into `ImageProvider`.** None is connected (open question 5).
+- **Style:** the prompt is enforced in code and describes the style in words: surreal, hyper-detailed editorial illustration, never a photograph, no text.
+- **Photorealism check:** generated art goes through a vision check (Claude Haiku) and is blocked if it looks like a photo. Uploaded art is checked too when an API key is set, as advice only, since the owner made it.
+- **Labels:** "Satīra" always; "AI-generated image" whenever the art was generated (EU AI Act Article 50).
+
+### Process
+- **The weekly job:** the worker asks for one caricature a week, and the editor can ask the agent any time. The agent uses the writer's model (Opus 5.5) at medium effort, within the same daily budget. The editor can also set up a caricature by hand: quote, cast member and scene.
+- **Human decision:** every caricature needs an accept or decline with a reason, stored with the reviewer. Accept re-runs every check.
+- **Visual identity:** the Satīra page has its own look: paper colours, serif type and a hard-edged frame. It is clearly apart from the dark news pages, until a visual identity is decided (open question 2).
+
 ## 2026-12-01: Milestone 4, the agent newsroom
 
 ### The pipeline
@@ -335,6 +366,6 @@ The owner was told these would apply unless they objected, and nobody has object
 2. **Visual identity:** a logo, colours or fonts to follow. Neutral and dark until then.
 3. **LLM spending cap:** proposed default is a $2/day hard stop.
 4. **Hosting:** proposed default is a small EU VPS (e.g. Hetzner) running Compose with Caddy.
-5. **Caricature art (M5):** manual upload only at first, or an image provider.
+5. **Caricature art (M5):** manual upload works now. Connect an image provider (which one, and its cost), or keep uploading? The interface is ready (`ImageProvider` in `satire/caricatures.py`).
 6. **Sites that shut out AI crawlers** (Delfi, TVNET, LRT, BBC): keep reading their feeds but never send their article text to a model (the current default), or drop them entirely? See "Milestone 3, ingestion".
 7. **Outlet owners:** the registry leaves them empty. They need filling in before a "confirmed" claim can rest on two outlets.

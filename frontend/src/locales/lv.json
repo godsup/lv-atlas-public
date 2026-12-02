@@ -2,7 +2,7 @@
   "app": {
     "name": "lv-atlas",
     "tagline": "Ziņas kartē. Katram apgalvojumam redzams avots.",
-    "status": "Posms M4: MI redakcija ar cilvēka pārskatīšanu (kartē joprojām tikai izdomāti paraugi)."
+    "status": "Posms M5: satīra ar īstiem citātiem (kartē joprojām tikai izdomāti paraugi)."
   },
   "language": {
     "label": "Valoda",
@@ -59,7 +59,8 @@
   "nav": {
     "label": "Sadaļas",
     "map": "Karte",
-    "corrections": "Labojumi"
+    "corrections": "Labojumi",
+    "satire": "Satīra"
   },
   "stories": {
     "panel": "Ziņas",
@@ -198,7 +199,9 @@
       "extractor": "Izvilcējs",
       "writer": "Rakstītājs",
       "factchecker": "Faktu pārbaudītājs",
-      "validators": "Pārbaudes kodā"
+      "validators": "Pārbaudes kodā",
+      "caricaturist": "Karikatūrists",
+      "art_check": "Stila pārbaude"
     },
     "input": "Ievade",
     "output": "Izvade",
@@ -295,6 +298,81 @@
     "items_other": "{{count}} ieraksti",
     "correctionCount_zero": "{{count}} labojumu",
     "correctionCount_one": "{{count}} labojums",
-    "correctionCount_other": "{{count}} labojumi"
+    "correctionCount_other": "{{count}} labojumi",
+    "cast": "Tēli",
+    "castNote": "Dzīvnieku izvēlas pēc politiskās uzvedības, nevis izskata. Žurkas, cūkas, pērtiķi, kukaiņi, parazīti un citi propagandas dzīvnieki ir aizliegti kodā.",
+    "politician": "Politiķis",
+    "animal": "Dzīvnieks",
+    "rationale": "Pamatojums",
+    "rationaleNote": "Kāda politiskā uzvedība izskaidro šo dzīvnieku? Bez pamatojuma tēlu nevar zīmēt.",
+    "visualHook": "Vizuālā detaļa",
+    "drawn": "Karikatūras",
+    "noParty": "partija nav norādīta",
+    "inactive": "neaktīvs",
+    "edit": "Labot",
+    "addCast": "Pievienot tēlu",
+    "party": "Partija",
+    "activeMember": "Aktīvs",
+    "cancel": "Atcelt",
+    "blockedAnimal": "Aizliegts dzīvnieks: {{groups}}",
+    "parties": "Partijas",
+    "partiesNote": "Katrai partijai vajag tēlu, un šeit redzams, cik karikatūru katrai ir bijis.",
+    "partiesWithoutCast": "Partijas bez tēla: {{parties}}",
+    "castMembers": "Tēli",
+    "caricatures": "Karikatūras",
+    "caricaturesNote": "Katrai karikatūrai vajag īstu, pārbaudītu citātu no publicētas ziņas, zīmējumu un cilvēka lēmumu.",
+    "askAgent": "Lūgt aģentam ideju",
+    "newCaricature": "Jauna karikatūra ar roku",
+    "newCaricatureNote": "Izvēlieties pēdējo divu nedēļu citātu, kura autors ir tēlu sarakstā, un aprakstiet ainu.",
+    "noCastQuotes": "Nav piemērota citāta: publicētās ziņās nav citēts neviens tēls ar pamatojumu.",
+    "scene": "Aina (angliski, attēla veidošanai)",
+    "sceneNote": "Aprakstiet tikai attēlu. Nekādu izdomātu vārdu, uzrakstu vai citātu: vienīgie vārdi ir īstais citāts, ko pievieno lapa.",
+    "createCaricature": "Izveidot",
+    "backToCaricatures": "← Atpakaļ uz karikatūrām",
+    "agentReason": "Aģenta pamatojums:",
+    "artCheck": "Stila pārbaude: {{verdict}}.",
+    "artPhoto": "izskatās pēc foto",
+    "artDrawing": "ilustrācija",
+    "imagePrompt": "Attēla uzdevums (stils iestrādāts kodā)",
+    "art": "Zīmējums",
+    "artNote": "Augšupielādējiet gatavu zīmējumu (PNG, JPEG vai WebP, līdz 5 MB). Runas burbuli pievieno lapa, tāpēc attēlā nedrīkst būt teksta.",
+    "uploadArt": "Augšupielādēt zīmējumu",
+    "publishCaricature": "Pieņemt un publicēt",
+    "caricatureStatus": {
+      "requested": "Gaida aģentu",
+      "needs_art": "Vajag zīmējumu",
+      "review": "Gaida pārskatīšanu",
+      "published": "Publicēts",
+      "declined": "Noraidīts",
+      "failed": "Neizdevās"
+    },
+    "satireRule": {
+      "no-quote": "Nav citāta",
+      "quote-not-verified": "Citāts nav atrodams vārds vārdā publicētā ziņā",
+      "no-cast-member": "Nav tēla",
+      "blocked-animal": "Aizliegts dzīvnieks",
+      "no-rationale": "Nav pamatojuma, kāpēc šis dzīvnieks (politiskā uzvedība)",
+      "cast-inactive": "Tēls nav aktīvs",
+      "speaker-mismatch": "Citāta autors nav šis tēls",
+      "empty-scene": "Nav ainas apraksta",
+      "words-in-scene": "Ainā nedrīkst būt citēti vārdi: vienīgie vārdi ir īstais citāts",
+      "no-image": "Nav zīmējuma",
+      "photorealistic": "Ģenerētais attēls izskatās pēc foto: vajag ilustrāciju"
+    },
+    "balance": "Karikatūras pa partijām"
+  },
+  "satire": {
+    "title": "Satīra",
+    "label": "Satīra",
+    "intro": "Karikatūras, atsevišķi no ziņām. Pārspīlēts ir tikai zīmējums: vārdi runas burbulī ir īsts citāts, un avots ir zem attēla.",
+    "loading": "Ielādē karikatūras…",
+    "failed": "Karikatūras neizdevās ielādēt.",
+    "empty": "Karikatūru vēl nav.",
+    "aiImage": "Attēls radīts ar MI",
+    "imageAlt": "Karikatūra: {{politician}} kā {{animal}}",
+    "noImage": "Zīmējuma vēl nav",
+    "caption": "Īsts citāts: {{politician}}",
+    "source": "Avots:",
+    "story": "Ziņa"
   }
 }

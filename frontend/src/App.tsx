@@ -6,6 +6,7 @@ import { GlobeControls, type LocateState } from "./components/GlobeControls.tsx"
 import { HealthStatus } from "./components/HealthStatus.tsx";
 import { LanguageSwitcher } from "./components/LanguageSwitcher.tsx";
 import { type StoriesState, StoryList } from "./components/StoryList.tsx";
+import { SatirePage } from "./components/SatirePage.tsx";
 import { StoryPanel } from "./components/StoryPanel.tsx";
 import { combineInsets, overlayInsets } from "./globe/camera.ts";
 import { detectCapabilities } from "./globe/capabilities.ts";
@@ -71,11 +72,19 @@ export function App() {
           >
             {t("nav.corrections")}
           </a>
+          <a
+            href={routePath({ page: "satire" })}
+            onClick={followLink}
+            aria-current={route.page === "satire" ? "page" : undefined}
+          >
+            {t("nav.satire")}
+          </a>
         </nav>
         <LanguageSwitcher />
       </header>
 
       {route.page === "corrections" && <CorrectionsPage />}
+      {route.page === "satire" && <SatirePage />}
       {route.page === "map" && <MapPage selectedStory={route.story} />}
       {route.page === "admin" && (
         <Suspense fallback={<p className="muted">{t("admin.loading")}</p>}>

@@ -11,6 +11,7 @@ import { type AdminView, followLink, routePath } from "../router.ts";
 import { formatDate, pick } from "../stories/localize.ts";
 import { useLanguage } from "../useLanguage.ts";
 import { CandidatePage } from "./CandidatePage.tsx";
+import { CaricaturePage, CaricaturesPage, CastPage } from "./SatireAdmin.tsx";
 import { CorrectionsAdmin, DashboardPage, SourcesPage, SubmitPage } from "./AdminPages.tsx";
 
 type Session = { kind: "checking" } | { kind: "signed-out" } | { kind: "signed-in"; user: string };
@@ -59,6 +60,8 @@ export default function AdminApp({ view, id }: { view: AdminView; id: number | n
         {link("submit", t("admin.submit"))}
         {link("sources", t("admin.sources"))}
         {link("corrections", t("admin.corrections"))}
+        {link("caricatures", t("admin.caricatures"))}
+        {link("cast", t("admin.cast"))}
         {link("dashboard", t("admin.dashboard"))}
         <span className="admin-user">
           {session.user}{" "}
@@ -75,6 +78,11 @@ export default function AdminApp({ view, id }: { view: AdminView; id: number | n
       {view === "sources" && <SourcesPage onSignedOut={signedOut} />}
       {view === "corrections" && <CorrectionsAdmin onSignedOut={signedOut} />}
       {view === "dashboard" && <DashboardPage onSignedOut={signedOut} />}
+      {view === "cast" && <CastPage onSignedOut={signedOut} />}
+      {view === "caricatures" && <CaricaturesPage onSignedOut={signedOut} />}
+      {view === "caricature" && id !== null && (
+        <CaricaturePage key={id} id={id} onSignedOut={signedOut} />
+      )}
     </main>
   );
 }

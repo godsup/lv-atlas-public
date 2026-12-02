@@ -6,6 +6,7 @@ import {
   type Outlet,
   type PrimaryDomain,
   type PublishedStory,
+  satireAdmin,
   UnauthorizedError,
 } from "../api/admin.ts";
 import { navigate, routePath } from "../router.ts";
@@ -323,6 +324,7 @@ export function DashboardPage({ onSignedOut }: Props) {
   const { t } = useTranslation();
   const language = useLanguage();
   const { data, failed } = useAdminData<Dashboard>(admin.dashboard, onSignedOut);
+  const parties = useAdminData(satireAdmin.parties, onSignedOut);
   if (failed) return <p role="alert">{t("admin.failed")}</p>;
   if (!data) return <p className="muted">{t("admin.loading")}</p>;
   const most = Math.max(1, ...data.weeks.map((week) => week.published));
@@ -386,6 +388,18 @@ export function DashboardPage({ onSignedOut }: Props) {
           {Object.entries(data.pipeline).map(([state, count]) => (
             <li key={state}>
               {t(`admin.status.${state as "review"}`)}: {count}
+            </li>
+          ))}
+        </ul>
+        <h3>{t("admin.balance")}</h3>
+        {parties.data?.length === 0 && <p className="muted">{t("admin.none")}</p>}
+        <ul>
+          {parties.data?.map((party) => (
+            <li key={party.id}>
+              {party.name}: {party.caricatures}{" "}
+              <span className="muted">
+                ({t("admin.castMembers")}: {party.cast_members})
+              </span>
             </li>
           ))}
         </ul>
