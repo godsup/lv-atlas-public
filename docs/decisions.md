@@ -297,7 +297,8 @@ Tests cover each rule and the adversarial cases the brief names: a fake quote, a
   - **Library updates:** Dependabot proposes them monthly, grouped (minor and patch together). Each PR is merged once its CI is green.
   - **Runtime versions** (Python, Node and Postgres majors) are upgraded by hand: each one spans several files, and a new Postgres major also needs a data migration. `.github/dependabot.yml` ignores them.
   - **PR #1** (Python image 3.14 → 3.15) was closed for this reason. It also broke the Docker stack.
-- **Commit author:** commits are authored as `lv-atlas <61556274+godsup@users.noreply.github.com>`. This is a repo-local git setting, chosen by the owner. If the repository is ever made public, that email becomes visible in the history; switch to the GitHub noreply address before then.
+- **Commit author:** commits are authored as `lv-atlas <61556274+godsup@users.noreply.github.com>`, GitHub's no-reply address (a repo-local git setting), so no personal email is in the history.
+- **Public repository (2026-12-24):** the public copy is `godsup/lv-atlas-public`, pushed with history rewritten to the no-reply address. `godsup/lv-atlas` stays private with the old history, because GitHub keeps read-only refs for its Dependabot pull requests that still point at the old commits.
 
 ## 2026-11-18: Local development without Docker
 
