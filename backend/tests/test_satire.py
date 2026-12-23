@@ -307,8 +307,10 @@ def test_cast_api_refuses_blocked_animals(admin: TestClient) -> None:
 
 
 def test_caricature_api_and_the_public_page(
-    admin: TestClient, db: Engine, published_quote: int
+    admin: TestClient, db: Engine, published_quote: int, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # The fixture's story is dated NOW, and quotes expire after two weeks: pin the API's clock.
+    monkeypatch.setattr("app.api.admin_satire._now", lambda: NOW)
     party = admin.post("/api/admin/parties", json={"name": "Parauga partija"}, headers=HEADERS)
     assert party.status_code == 201
     party_id = admin.get("/api/admin/parties", headers=HEADERS).json()[0]["id"]
