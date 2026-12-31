@@ -1,3 +1,4 @@
+import type { MilitaryLayer } from "../api/military.ts";
 import type { Health } from "../api/health.ts";
 import type { Weather } from "../api/weather.ts";
 import type { CorrectionEntry, StoryDetail, StorySummary } from "../api/stories.ts";
@@ -157,4 +158,44 @@ export const weatherSnapshot: Weather = {
   wind: { speed: [5, 6, 7, 8], direction: [270, 270, 270, 270], gusts: [8, 9, 10, 11] },
   waves: { height: [1, null, 2, 3], direction: [270, null, 270, 270], period: [5, null, 6, 7] },
   storms: [],
+};
+
+export const aircraftLayer: MilitaryLayer = {
+  kind: "aircraft",
+  source: "adsb.lol",
+  source_url: "https://www.adsb.lol/",
+  license: "ODbL 1.0",
+  license_url: "https://opendatacommons.org/licenses/odbl/1-0/",
+  fetched_at: "2026-12-31T12:00:00Z",
+  stale: false,
+  contacts: [
+    {
+      id: "502c01",
+      name: "LAF1",
+      registration: "101",
+      type: "C17",
+      country: "LV",
+      lon: 24,
+      lat: 57,
+      altitude_m: 3048,
+      on_ground: false,
+      speed_kn: 400,
+      heading: 90,
+      seen_at: "2026-12-31T11:59:30Z",
+    },
+    {
+      id: "ae0001",
+      name: "FAR1",
+      registration: null,
+      type: null,
+      country: null,
+      lon: -100,
+      lat: 40,
+      altitude_m: null,
+      on_ground: true,
+      speed_kn: null,
+      heading: null,
+      seen_at: "2026-12-31T11:59:30Z",
+    },
+  ],
 };

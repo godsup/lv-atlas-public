@@ -1115,6 +1115,71 @@ button[aria-pressed="true"] {
   border: 2px dashed #ff3b30;
 }
 
+/* --- Military planes and ships --------------------------------------------------------------- */
+
+/* With its lists open the settings panel can outgrow the map: scroll it, clear of the zoom
+   buttons and the relief badge below. On phones it sits under the map and just grows. */
+@media (min-width: 641px) {
+  .controls-overlay {
+    display: flex;
+    max-height: calc(100% - 8.5rem);
+  }
+
+  .globe-controls {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+  }
+}
+
+.military-feed,
+.military-layers > div > .hint {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.military-list {
+  max-height: 11rem;
+  overflow-y: auto;
+  margin: 0.3rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.military-list button {
+  width: 100%;
+  padding: 0.25rem 0.4rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: none;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.military-list button:hover,
+.military-list button[aria-expanded="true"] {
+  background: rgb(255 255 255 / 10%);
+}
+
+.military-list dl {
+  margin: 0.2rem 0.4rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.military-list dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.military-list dt {
+  color: var(--muted);
+}
+
+.military-list dd {
+  margin: 0;
+  text-align: right;
+}
+
 /* --- Accessibility (M7) ---------------------------------------------------------------------- */
 
 .skip-link {

@@ -641,3 +641,17 @@ class WeatherSnapshot(Base):
     valid_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     source: Mapped[str] = mapped_column(String(100))
     data: Mapped[dict[str, Any]] = mapped_column(JSONB)
+
+
+# --- Military planes and ships --------------------------------------------------------------
+
+
+class MilitarySnapshot(Base):
+    """The latest positions of one kind ("aircraft" or "ships"). One row each, overwritten by
+    every refresh, so no movement history builds up."""
+
+    __tablename__ = "military_snapshots"
+
+    kind: Mapped[str] = mapped_column(String(20), primary_key=True)
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    contacts: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)

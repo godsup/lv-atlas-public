@@ -13,8 +13,19 @@ import {
   setWorkerUrl,
 } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import type { MilitaryKind } from "../api/military.ts";
 import { centerOffset, fitPadding, framePadding, freeSize, worldZoom } from "./camera.ts";
 import { EOX_2016, type ImagerySource, imagerySource } from "./config.ts";
+import {
+  contactFeatures,
+  ICON_PATHS,
+  MILITARY_COLORS,
+  MILITARY_KINDS,
+  militaryIcon,
+  militaryLayer,
+  militaryRing,
+  militarySource,
+} from "./military.ts";
 import { REGIONS } from "./regions.ts";
 import { clampRelief, hillshadeFor } from "./relief.ts";
 import { areaFeatures, pinFeatures } from "./storyFeatures.ts";
@@ -91,6 +102,24 @@ function relabelControls(root: HTMLElement, ui: MapUiStrings) {
   );
 }
 
+/** A plane, ship or diamond silhouette with a dark edge, drawn at twice its shown size. */
+function drawIcon(path: string, color: string): ImageData {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = ICON_PX;
+  const context = canvas.getContext("2d")!;
+  context.scale(ICON_PX / 26, ICON_PX / 26);
+  context.translate(1, 1);
+  const shape = new Path2D(path);
+  context.lineJoin = "round";
+  context.lineWidth = 2;
+  context.strokeStyle = "rgba(5, 12, 24, 0.9)";
+  context.stroke(shape);
+  context.fillStyle = color;
+  context.fill(shape);
+  return context.getImageData(0, 0, ICON_PX, ICON_PX);
+}
+
+const ICON_PX = 56;
 const FLIGHT_MS = 1800;
 // Esri answers a missing, wrong or referrer-blocked key with one of these.
 const KEY_REJECTED = new Set([401, 403, 498, 499]);
@@ -261,6 +290,69 @@ export const createMaplibreGlobe: CreateGlobeView = async (container, options) =
     particles?.setRunning(weatherLayers.wind && wind !== null);
   };
 
+  // Military planes and ships: icons turned to their heading, above the weather and the story
+  // areas but under the story pins.
+  const militaryListeners = new Set<(kind: MilitaryKind, id: string) => void>();
+  for (const kind of MILITARY_KINDS) {
+    const color = MILITARY_COLORS[kind];
+    const image = { pixelRatio: 2 };
+    map.addImage(militaryIcon(kind, true), drawIcon(ICON_PATHS[kind], color), image);
+    map.addImage(militaryIcon(kind, false), drawIcon(ICON_PATHS.still, color), image);
+    map.addSource(militarySource(kind), { type: "geojson", data: EMPTY });
+    map.addLayer(
+      {
+        id: militaryRing(kind),
+        type: "circle",
+        source: militarySource(kind),
+        filter: selectedFilter(null),
+        paint: {
+          "circle-color": "rgba(0, 0, 0, 0)",
+          "circle-radius": 18,
+          "circle-stroke-color": "#ffffff",
+          "circle-stroke-width": 2.5,
+          "circle-pitch-alignment": "viewport",
+        },
+      },
+      STORY_LAYERS.clusters,
+    );
+    map.addLayer(
+      {
+        id: militaryLayer(kind),
+        type: "symbol",
+        source: militarySource(kind),
+        layout: {
+          "icon-image": ["get", "icon"],
+          "icon-size": ["interpolate", ["linear"], ["zoom"], 2, 0.7, 7, 1],
+          "icon-rotate": ["get", "heading"],
+          "icon-rotation-alignment": "map",
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true,
+          "text-field": ["step", ["zoom"], "", 5, ["get", "label"]],
+          "text-font": ["Noto Sans Bold"],
+          "text-size": 11,
+          "text-offset": [0, 1.5],
+          "text-anchor": "top",
+          "text-optional": true,
+        },
+        paint: {
+          "text-color": color,
+          "text-halo-color": "rgba(5, 12, 24, 0.9)",
+          "text-halo-width": 1.4,
+        },
+      },
+      STORY_LAYERS.clusters,
+    );
+    map.on("click", militaryLayer(kind), (event: MapLayerMouseEvent) => {
+      // A story pin on top wins the click.
+      const pinsHere = map.queryRenderedFeatures(event.point, {
+        layers: [STORY_LAYERS.clusters, STORY_LAYERS.pins],
+      });
+      const id = event.features?.[0]?.properties.id as string | undefined;
+      if (!id || pinsHere.length > 0) return;
+      for (const listener of militaryListeners) listener(kind, id);
+    });
+  }
+
   let pins: StoryPin[] = [];
   const storyListeners = new Set<(id: string) => void>();
   const storySource = () => map.getSource<GeoJSONSource>(STORY_SOURCE);
@@ -278,7 +370,12 @@ export const createMaplibreGlobe: CreateGlobeView = async (container, options) =
     const id = event.features?.[0]?.properties.id as string | undefined;
     if (id) for (const listener of storyListeners) listener(id);
   });
-  for (const layer of [STORY_LAYERS.clusters, STORY_LAYERS.pins]) {
+  const clickable = [
+    STORY_LAYERS.clusters,
+    STORY_LAYERS.pins,
+    ...MILITARY_KINDS.map(militaryLayer),
+  ];
+  for (const layer of clickable) {
     map.on("mouseenter", layer, () => {
       map.getCanvas().style.cursor = "pointer";
     });
@@ -403,6 +500,18 @@ export const createMaplibreGlobe: CreateGlobeView = async (container, options) =
       show(WEATHER_LAYERS.stormLine, layers.storms);
       showWind();
     },
+    setMilitary(kind, contacts) {
+      map.getSource<GeoJSONSource>(militarySource(kind))?.setData(contactFeatures(kind, contacts));
+    },
+    setSelectedMilitary(id) {
+      for (const kind of MILITARY_KINDS) map.setFilter(militaryRing(kind), selectedFilter(id));
+    },
+    onMilitaryClick(listener) {
+      militaryListeners.add(listener);
+      return () => {
+        militaryListeners.delete(listener);
+      };
+    },
     onStoryClick(listener) {
       storyListeners.add(listener);
       return () => {
@@ -418,6 +527,7 @@ export const createMaplibreGlobe: CreateGlobeView = async (container, options) =
     },
     destroy() {
       storyListeners.clear();
+      militaryListeners.clear();
       particles?.destroy();
       water.setEnabled(false);
       marker?.remove();

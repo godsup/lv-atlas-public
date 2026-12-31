@@ -9,6 +9,7 @@ import en from "./locales/en.json";
 import lv from "./locales/lv.json";
 import {
   weatherSnapshot,
+  aircraftLayer,
   corrections,
   healthy,
   rigaDetail,
@@ -35,6 +36,9 @@ const mocks = vi.hoisted(() => ({
     setSelectedStory: vi.fn(),
     focusStory: vi.fn(),
     onStoryClick: vi.fn(),
+    setMilitary: vi.fn(),
+    setSelectedMilitary: vi.fn(),
+    onMilitaryClick: vi.fn(),
     destroy: vi.fn(),
   },
 }));
@@ -60,6 +64,7 @@ function respondWith(health: Health, healthStatus = 200) {
       if (path === "/api/stories") return Response.json([rigaStory, tallinnStory]);
       if (path === "/api/corrections") return Response.json(corrections);
       if (path === "/api/weather") return Response.json(weatherSnapshot);
+      if (path === "/api/military/aircraft") return Response.json(aircraftLayer);
       const slug = /^\/api\/stories\/(.+)$/.exec(path)?.[1];
       const detail = slug ? details[decodeURIComponent(slug)] : undefined;
       return detail
@@ -97,6 +102,7 @@ beforeEach(async () => {
   mocks.view.getVisibleBounds.mockReturnValue(LATVIA_VIEW);
   mocks.view.onViewChange.mockReturnValue(() => {});
   mocks.view.onStoryClick.mockReturnValue(() => {});
+  mocks.view.onMilitaryClick.mockReturnValue(() => {});
   respondWith(healthy);
 });
 
@@ -418,6 +424,55 @@ describe("weather layers", () => {
     await userEvent.click(screen.getByRole("checkbox", { name: lv.weather.storms }));
     expect(screen.getByText(lv.weather.noStorms, { exact: false })).toBeVisible();
     expect(weatherCalls()).toBe(1); // cached in the page, not fetched again
+  });
+});
+
+describe("military planes and ships", () => {
+  const planes = () => screen.getByRole("checkbox", { name: lv.military.aircraft });
+
+  it("fetches planes only once switched on, lists those in view, and credits the source", async () => {
+    await renderReady();
+    const asked = () =>
+      vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes("/api/military")).length;
+    expect(asked()).toBe(0);
+
+    await userEvent.click(planes());
+
+    expect(await screen.findByRole("button", { name: /LAF1/ })).toHaveAccessibleName(
+      "LAF1 C-17 Globemaster III, Latvija",
+    );
+    expect(screen.queryByRole("button", { name: /FAR1/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/Kartes skatā: 1 no 2/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "adsb.lol" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "ODbL 1.0" })).toBeInTheDocument();
+    expect(mocks.view.setMilitary).toHaveBeenLastCalledWith("aircraft", aircraftLayer.contacts);
+
+    await userEvent.click(planes());
+    expect(mocks.view.setMilitary).toHaveBeenLastCalledWith("aircraft", []);
+    expect(screen.queryByRole("button", { name: /LAF1/ })).not.toBeInTheDocument();
+  });
+
+  it("opens the details of a plane clicked on the map", async () => {
+    await renderReady();
+    await userEvent.click(planes());
+    const row = await screen.findByRole("button", { name: /LAF1/ });
+    expect(row).toHaveAttribute("aria-expanded", "false");
+
+    const click = mocks.view.onMilitaryClick.mock.calls.at(-1)?.[0] as (
+      kind: string,
+      id: string,
+    ) => void;
+    act(() => click("aircraft", "502c01"));
+
+    expect(row).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("741 km/h")).toBeInTheDocument();
+    expect(mocks.view.setSelectedMilitary).toHaveBeenLastCalledWith("502c01");
+  });
+
+  it("says so when there is no ship data yet", async () => {
+    await renderReady();
+    await userEvent.click(screen.getByRole("checkbox", { name: lv.military.ships }));
+    expect(await screen.findByText(lv.military.missing)).toBeInTheDocument();
   });
 });
 

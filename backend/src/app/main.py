@@ -12,6 +12,7 @@ from app import __version__
 from app.api.admin import router as admin_router
 from app.api.admin_satire import router as admin_satire_router
 from app.api.health import router as health_router
+from app.api.military import router as military_router
 from app.api.satire import router as satire_router
 from app.api.share import router as share_router
 from app.api.stories import router as stories_router
@@ -47,6 +48,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(admin_router, prefix="/api")
     app.include_router(satire_router, prefix="/api")
     app.include_router(weather_router, prefix="/api")
+    app.include_router(military_router, prefix="/api")
     app.include_router(share_router, prefix="/api")
     app.include_router(admin_satire_router, prefix="/api")
     return app

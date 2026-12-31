@@ -68,6 +68,13 @@ class Settings(BaseSettings):
     weather_refresh_hours: int = Field(default=3, ge=1, le=24)
     open_meteo_api_key: SecretStr | None = None
 
+    # Military planes (adsb.lol) and ships (Digitraffic) on the globe. Without an adsb.lol key,
+    # planes are never fetched more often than its free daily quota allows (every 180 s).
+    military_enabled: bool = True
+    military_aircraft_seconds: int = Field(default=240, ge=30)
+    military_ships_seconds: int = Field(default=300, ge=60)
+    adsb_lol_api_key: SecretStr | None = None
+
     # The site's public address, e.g. "https://example.lv", for share previews and the sitemap.
     # Unset: taken from each request (fine locally; set it in production).
     public_site_url: str | None = None

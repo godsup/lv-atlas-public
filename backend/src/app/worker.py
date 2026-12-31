@@ -1,6 +1,6 @@
 """Background worker: a heartbeat, feed ingestion (M3), pruning and the agent newsroom (M4).
 
-Later milestones add and weather refreshes (M6). The scheduler only fires
+Weather (M6) and military positions refresh here too. The scheduler only fires
 timers: pipeline state lives in database status columns.
 
 Run with: python -m app.worker
@@ -14,6 +14,7 @@ from types import FrameType
 
 import httpx2 as httpx
 from apscheduler.schedulers.blocking import BlockingScheduler
+from pydantic import SecretStr
 from sqlalchemy import Engine, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
@@ -24,6 +25,8 @@ from app.ingest.fetch import Fetcher, make_client
 from app.ingest.run import ingest, prune
 from app.ingest.signals import BalticWatchSource
 from app.log import configure_logging
+from app.military.feeds import KEYLESS_AIRCRAFT_SECONDS, Kind
+from app.military.feeds import refresh as refresh_military
 from app.models import Caricature, WorkerHeartbeat
 from app.newsroom.llm import AnthropicLLM, LLMError
 from app.newsroom.pipeline import Newsroom, advance, run_scout, spent_today
@@ -101,6 +104,13 @@ def weather_job(engine: Engine, api_key: str | None, user_agent: str) -> None:
             log.info("weather snapshot stored")
 
 
+def military_job(engine: Engine, kind: Kind, api_key: str | None, user_agent: str) -> None:
+    with httpx.Client(timeout=30, headers={"User-Agent": user_agent}) as client:
+        count = refresh_military(engine, client, kind, datetime.now(UTC), api_key)
+    if count is not None:
+        log.debug("military %s: %d contacts", kind, count)
+
+
 def build_scheduler(
     settings: Settings,
     engine: Engine,
@@ -153,6 +163,31 @@ def build_scheduler(
             max_instances=1,
             coalesce=True,
         )
+    if settings.military_enabled:
+        adsb_key = settings.adsb_lol_api_key
+        aircraft_seconds = settings.military_aircraft_seconds
+        if adsb_key is None:
+            aircraft_seconds = max(aircraft_seconds, KEYLESS_AIRCRAFT_SECONDS)
+        kinds: tuple[tuple[Kind, int, SecretStr | None], ...] = (
+            ("aircraft", aircraft_seconds, adsb_key),
+            ("ships", settings.military_ships_seconds, None),
+        )
+        for kind, seconds, secret in kinds:
+            scheduler.add_job(
+                military_job,
+                "interval",
+                seconds=seconds,
+                args=[
+                    engine,
+                    kind,
+                    secret.get_secret_value() if secret else None,
+                    settings.ingest_user_agent,
+                ],
+                id=f"military-{kind}",
+                next_run_time=datetime.now(UTC) + timedelta(seconds=10),
+                max_instances=1,
+                coalesce=True,
+            )
     if newsroom is not None:
         # Scouts when due (every few hours), then moves a few candidates one step on. Each
         # step stops by itself once today's model budget is spent.

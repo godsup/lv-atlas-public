@@ -421,6 +421,23 @@ The owner was told these would apply unless they objected, and nobody has object
   - AI Act Article 50 has applied since 2 August 2026.
   - Its exemption for AI-assisted text on public-interest matters needs human review *and* a person with editorial responsibility.
 
+## 2026-12-31: Military aircraft and ships on the globe
+
+The owner asked for this after M7; it isn't in the brief. Two layers, off until switched on.
+
+- **Aircraft: [adsb.lol](https://api.adsb.lol/docs)** (`/v2/mil`), worldwide.
+  - Licence ODbL 1.0: commercial use is fine with credit, and a public database derived from it must stay under ODbL. Our `/api/military/aircraft` is public and names the licence.
+  - 500 requests a day without a key, so the worker asks every 4 minutes, and never more often than every 3 without a key.
+  - Not chosen: airplanes.live and adsb.fi, which are for non-commercial use only.
+- **Ships: [Digitraffic](https://www.digitraffic.fi/en/marine-traffic/)** (Fintraffic), AIS ship type 35 ("military operations").
+  - Licence CC BY 4.0, no key. Commercial use is allowed.
+  - **Coverage is the weak point:** positions on 2026-12-31 ran from about 58.6° N to 65.8° N, so the northern Baltic and the Gulf of Finland, not Latvian waters. One military ship was listed. The page says so. See open question 8.
+- **Only what was broadcast:** no extrapolation between updates, and no estimated positions. Aircraft last heard over 2 minutes before a fetch, and ships over 30 minutes, are dropped. If the feed goes quiet for 15 minutes the site shows nothing rather than old positions.
+- **No history:** each refresh overwrites the last. The site shows roughly what is public already and doesn't build a record of movements.
+- **Tags can be wrong:** volunteers mark which aircraft are military, and some private aircraft are in the list. The page says so.
+- **Country** is the state whose address block (ICAO) or MID (ITU) the transponder uses, labelled "Registered in". Unlisted blocks show "unknown".
+- **Sensor data, not reporting:** nothing here reaches the scout or a story, so the human-review rule for stories is untouched.
+
 ## Open questions (as of 2026-11-18)
 
 1. **Commercial use:** ads, subscriptions or a company behind the site? This affects which imagery and data licences fit. Open-Meteo (weather) is free only for non-commercial use too.
@@ -430,3 +447,4 @@ The owner was told these would apply unless they objected, and nobody has object
 5. **Caricature art (M5):** manual upload works now. Connect an image provider (which one, and its cost), or keep uploading? The interface is ready (`ImageProvider` in `satire/caricatures.py`).
 6. **Sites that shut out AI crawlers** (Delfi, TVNET, LRT, BBC): keep reading their feeds but never send their article text to a model (the current default), or drop them entirely? See "Milestone 3, ingestion".
 7. **Outlet owners:** the registry leaves them empty. They need filling in before a "confirmed" claim can rest on two outlets.
+8. **Ships near Latvia:** the Finnish feed doesn't reach Latvian waters. aisstream.io streams ships worldwide but needs a free key from the owner, and its terms and Baltic coverage still need checking. Paid AIS feeds are the other route. A new source is one more `Provider` in `backend/src/app/military/feeds.py`.

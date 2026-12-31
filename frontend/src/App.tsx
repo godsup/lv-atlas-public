@@ -7,6 +7,7 @@ import { GlobeControls, type LocateState, type WeatherState } from "./components
 import { HealthStatus } from "./components/HealthStatus.tsx";
 import { LanguageSwitcher } from "./components/LanguageSwitcher.tsx";
 import { type StoriesState, StoryList } from "./components/StoryList.tsx";
+import { MilitaryControls } from "./components/MilitaryControls.tsx";
 import { SatirePage } from "./components/SatirePage.tsx";
 import { StoryPanel } from "./components/StoryPanel.tsx";
 import { combineInsets, overlayInsets } from "./globe/camera.ts";
@@ -299,7 +300,9 @@ function MapPage({ selectedStory }: { selectedStory: string | null }) {
           weather={weather}
           locate={locate}
           onLocate={locateMe}
-        />
+        >
+          <MilitaryControls view={view} bounds={viewBounds} />
+        </GlobeControls>
       </div>
       <aside className="news-panel" ref={newsRef} aria-label={t("stories.panel")}>
         {selectedStory ? (

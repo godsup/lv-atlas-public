@@ -186,6 +186,21 @@ uv run python -m app.weather fetch
 
 Open-Meteo's free API is for **non-commercial use only**. A site with ads or subscriptions needs their paid plan: set `OPEN_METEO_API_KEY`. The credit "Weather data by Open-Meteo.com" (CC BY 4.0) is shown next to the layers.
 
+## Military aircraft and ships
+
+Two more map layers, off until switched on. Each shows a list of what is in view; click an icon or a row for details.
+
+- **Aircraft:** worldwide, from [adsb.lol](https://www.adsb.lol/) (ODbL 1.0). Only aircraft that broadcast their position, tagged as military by volunteers.
+- **Ships:** from [Fintraffic / digitraffic.fi](https://www.digitraffic.fi/en/marine-traffic/) (CC BY 4.0). Northern Baltic and Gulf of Finland only, and warships often don't broadcast.
+
+The worker refreshes both every few minutes, so it must be running: positions older than 15 minutes aren't shown. Only the latest positions are stored. To fetch once by hand, run this from `backend/`:
+
+```
+uv run python -m app.military fetch
+```
+
+`MILITARY_ENABLED=false` turns the fetching off. `ADSB_LOL_API_KEY` allows more frequent aircraft updates.
+
 ## Sharing, search and accessibility
 
 - **Link previews:** links to a story, the front page or /satira show a proper card when shared on Facebook, X, Slack, WhatsApp, Telegram, Discord or LinkedIn.

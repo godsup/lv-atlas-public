@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Weather } from "../api/weather.ts";
 import type { WeatherLayers } from "../globe/weather.ts";
@@ -33,6 +34,8 @@ interface GlobeControlsProps {
   weatherLayers: WeatherLayers;
   onWeather: (layer: keyof WeatherLayers, enabled: boolean) => void;
   weather: WeatherState;
+  /** More layer switches, under the weather's. */
+  children?: ReactNode;
 }
 
 export function GlobeControls(props: GlobeControlsProps) {
@@ -110,6 +113,8 @@ export function GlobeControls(props: GlobeControlsProps) {
           <WeatherLegend layers={props.weatherLayers} state={props.weather} />
         )}
       </fieldset>
+
+      {props.children}
 
       <div className="locate">
         <button

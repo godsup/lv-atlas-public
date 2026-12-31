@@ -1,3 +1,4 @@
+import type { Contact, MilitaryKind } from "../api/military.ts";
 import type { Weather } from "../api/weather.ts";
 import type { Language } from "../i18n.ts";
 import type { WeatherLayers } from "./weather.ts";
@@ -73,6 +74,11 @@ export interface GlobeView {
   setWeather(weather: Weather | null): void;
   /** Which weather layers show: wind particles, waves, storm areas. All off by default. */
   setWeatherLayers(layers: WeatherLayers): void;
+  /** The military planes or ships to draw; an empty list hides them. */
+  setMilitary(kind: MilitaryKind, contacts: Contact[]): void;
+  /** Ring one plane or ship, or none. */
+  setSelectedMilitary(id: string | null): void;
+  onMilitaryClick(listener: (kind: MilitaryKind, id: string) => void): () => void;
   onViewChange(listener: (bounds: Bounds) => void): () => void;
   destroy(): void;
 }

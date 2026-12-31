@@ -392,5 +392,33 @@
     "stale": "Dati ir novecojuši.",
     "attribution": "Laikapstākļu dati: Open-Meteo.com",
     "coverage": "(CC BY 4.0). Tikai Baltija un Ziemeļvalstis."
+  },
+  "military": {
+    "title": "Militārā satiksme",
+    "aircraft": "Militārie lidaparāti",
+    "ships": "Militārie kuģi",
+    "loading": "Ielādē pozīcijas…",
+    "missing": "Pozīciju vēl nav. Tās ielādē fona process.",
+    "failed": "Pozīcijas neizdevās ielādēt.",
+    "stale": "Avots pašlaik nesniedz jaunas pozīcijas, tāpēc vecās nerādām.",
+    "inView": "Kartes skatā: {{shown}} no {{total}}.",
+    "updated": "Atjaunots {{time}}.",
+    "limits_aircraft": "Redzami tikai lidaparāti, kas paši pārraida savu pozīciju. Par militāriem tos atzīmē brīvprātīgie, tāpēc iespējamas kļūdas.",
+    "limits_ships": "Tikai Baltijas jūras ziemeļdaļa un Somu līcis, ne Latvijas ūdeņi. Karakuģi savu pozīciju bieži nepārraida.",
+    "source": "Dati:",
+    "unnamed": "Bez nosaukuma",
+    "unknown": "nav zināma",
+    "country": "Reģistrācijas valsts",
+    "type": "Tips",
+    "registration": "Reģistrācija",
+    "callsign": "Izsaukuma signāls",
+    "altitude": "Augstums",
+    "speed": "Ātrums",
+    "heading": "Virziens",
+    "seen": "Pēdējais signāls",
+    "onGround": "uz zemes",
+    "metres": "{{value}} m",
+    "kmh": "{{value}} km/h",
+    "knots": "{{value}} mezgli"
   }
 }

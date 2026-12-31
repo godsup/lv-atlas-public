@@ -388,5 +388,33 @@
     "stale": "The data is out of date.",
     "attribution": "Weather data by Open-Meteo.com",
     "coverage": "(CC BY 4.0). Baltics and Nordics only."
+  },
+  "military": {
+    "title": "Military traffic",
+    "aircraft": "Military aircraft",
+    "ships": "Military ships",
+    "loading": "Loading positions…",
+    "missing": "No positions yet. The background worker loads them.",
+    "failed": "The positions couldn't be loaded.",
+    "stale": "The source isn't sending new positions right now, so old ones aren't shown.",
+    "inView": "In the map view: {{shown}} of {{total}}.",
+    "updated": "Updated {{time}}.",
+    "limits_aircraft": "Only aircraft that broadcast their own position are visible. Volunteers tag which ones are military, so mistakes are possible.",
+    "limits_ships": "Only the northern Baltic Sea and the Gulf of Finland, not Latvian waters. Warships often don't broadcast their position.",
+    "source": "Data:",
+    "unnamed": "Unnamed",
+    "unknown": "unknown",
+    "country": "Registered in",
+    "type": "Type",
+    "registration": "Registration",
+    "callsign": "Callsign",
+    "altitude": "Altitude",
+    "speed": "Speed",
+    "heading": "Heading",
+    "seen": "Last signal",
+    "onGround": "on the ground",
+    "metres": "{{value}} m",
+    "kmh": "{{value}} km/h",
+    "knots": "{{value}} knots"
   }
 }
